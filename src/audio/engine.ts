@@ -1,4 +1,4 @@
-export type SoundEffect='impact'|'transform'|'skid'|'thunder'|'rescue'|'victory'|'failure'|'gear'|'scrape'|'collapse'|'countdown';
+export type SoundEffect='horn'|'impact'|'transform'|'skid'|'thunder'|'rescue'|'victory'|'failure'|'gear'|'scrape'|'collapse'|'countdown';
 type Bus='engine'|'environment'|'effects'|'interface'|'dialogue';
 export class Sound {
  muted=false;volume=.7;
@@ -47,16 +47,16 @@ export class Sound {
  effect(kind:SoundEffect){
   if(!this.ctx||!this.buses||!this.noise||this.muted)return;
   const c=this.ctx,t=c.currentTime;
-  const tonal=['rescue','victory','failure','gear','countdown'].includes(kind);
+  const tonal=['horn','rescue','victory','failure','gear','countdown'].includes(kind);
   const bus:Bus=kind==='rescue'?'dialogue':['victory','failure','countdown'].includes(kind)?'interface':kind==='thunder'?'environment':'effects';
   const gain=c.createGain();gain.connect(this.buses[bus]);
-  const duration=kind==='thunder'?1.8:kind==='collapse'?.9:tonal?.25:.4;
+  const duration=kind==='horn'?2:kind==='thunder'?1.8:kind==='collapse'?.9:tonal?.25:.4;
   gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(kind==='skid'?.025:tonal?.07:.12,t+.025);
   gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
   let src:AudioScheduledSourceNode;let filter:BiquadFilterNode|undefined;
   if(tonal){
    const o=c.createOscillator();o.type='triangle';
-   const hz={rescue:740,victory:880,failure:160,gear:95,countdown:440} as Record<string,number>;
+   const hz={horn:109,rescue:740,victory:880,failure:160,gear:95,countdown:440} as Record<string,number>;
    o.frequency.setValueAtTime(hz[kind],t);o.frequency.exponentialRampToValueAtTime(hz[kind]*(kind==='failure'?.7:1.18),t+duration);
    o.connect(gain);src=o;
   }else{

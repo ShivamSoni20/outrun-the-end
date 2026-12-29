@@ -9,8 +9,11 @@ for(const route of ['rails','jump','bypass'])test(`fixture encounter ${route} an
  if(route!=='bypass')await page.keyboard.press(route==='rails'?'q':'e');
  await expect.poll(async()=> (await snapshot(page)).route).toBe(route);
  await page.waitForTimeout(2000);await page.screenshot({path:`test-results/${route}.png`});
- await page.keyboard.up('w');await page.keyboard.down('r');await page.waitForTimeout(1300);await page.keyboard.up('r');
- expect((await snapshot(page)).position.z).toBeLessThan(-450);expect((await snapshot(page)).doors).toBe(route!=='rails');
+ await page.keyboard.up('w');const beforeRecovery=await snapshot(page);await page.keyboard.down('r');await page.waitForTimeout(1300);await page.keyboard.up('r');
+ const recovered=await snapshot(page);
+ expect(recovered.position.z).toBeGreaterThan(-recovered.progress+10);
+ expect(recovered.seconds).toBeLessThan(beforeRecovery.seconds-3);
+ expect(recovered.seconds).toBeGreaterThan(beforeRecovery.seconds-6);expect((await snapshot(page)).doors).toBe(route!=='rails');
  await page.evaluate(()=> (window as any).outrun.fixture(619));await page.keyboard.down('w');
  await expect(page.locator('#result-title')).toHaveText('Opening checkpoint reached',{timeout:15000});
  await page.screenshot({path:`test-results/checkpoint-${route}.png`});

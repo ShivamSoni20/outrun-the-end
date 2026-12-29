@@ -50,7 +50,7 @@ async function boot(){
  const camera=new T.PerspectiveCamera(60,1,.12,1650),rig=new CameraRig(camera,world);
  const quality=new QualityManager(renderer,world.sun);
  let run=new Run('full'),savedRun:Run|null=null,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,shake=.5;
- let accumulator=0,simAccumulator=0,last=performance.now(),wheelSpin=0,railAge=0,frame=0,fxTime=0;
+ let epoch=0,scale=1;let accumulator=0,simAccumulator=0,last=performance.now(),wheelSpin=0,railAge=0,frame=0,fxTime=0;
  let stopped=false,skidTime=0,lastPassengers=0,lastResult=false,lastCountdown=30,impact=0,storm=0,perfVisible=false;
  const heardHazards=new Set<number>();
  let frameAverage=16.7,perfAge=0,frameIndex=0;
@@ -61,9 +61,9 @@ async function boot(){
   const settings=JSON.parse(localStorage.getItem('outrun.settings.v1')??'{}');
   sound.muted=settings.muted===true;sound.volume=T.MathUtils.clamp(settings.volume??.7,0,1);
   reduced=settings.reduced??reduced;shake=T.MathUtils.clamp(settings.shake??.5,0,1);
-  quality.set(qualityFrom(settings.quality));
+  rig.sensitivity=Number(settings.response)||1;quality.set(qualityFrom(settings.quality));
  }catch{quality.set('auto');}
- const save=()=>{try{localStorage.setItem('outrun.settings.v1',JSON.stringify({muted:sound.muted,volume:sound.volume,reduced,shake,quality:quality.preset}));}catch{}};
+ const save=()=>{try{localStorage.setItem('outrun.settings.v1',JSON.stringify({muted:sound.muted,volume:sound.volume,reduced,shake,response:rig.sensitivity,quality:quality.preset}));}catch{}};
  const resize=()=>{quality.resize();camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();};
  resize();window.addEventListener('resize',resize);
  const mute=()=>{el('mute').textContent=sound.muted?'SOUND OFF':'SOUND ON';el('mute').setAttribute('aria-label',sound.muted?'Unmute sound':'Mute sound');};
@@ -76,6 +76,11 @@ async function boot(){
  el('quality').onchange=()=>{quality.set(qualityFrom((el('quality') as HTMLSelectElement).value));save();};
  el('volume').oninput=()=>{sound.volume=Number((el('volume') as HTMLInputElement).value)/100;sound.applyVolume();save();};
  el('shake').oninput=()=>{shake=Number((el('shake') as HTMLInputElement).value)/100;save();};
+ const response=el('response') as HTMLInputElement;response.value=String(rig.sensitivity*100);
+ response.oninput=()=>{rig.sensitivity=Number(response.value)/100;save();};
+ el('skip').onclick=()=>rig.skip();
+ el('game').addEventListener('webglcontextlost',event=>{event.preventDefault();pause();el('loading').classList.remove('hidden');el('load-status').textContent='Graphics interrupted · waiting for restoration';});
+ el('game').addEventListener('webglcontextrestored',()=>el('loading').classList.add('hidden'));
  el('camera').onclick=()=>{rig.cycle();cameraLabel();};
  el('garage-view').onclick=()=>{rig.garageView=(rig.garageView+1)%3;rig.reset();el('garage-view').textContent=['GARAGE · FRONT','GARAGE · REAR','GARAGE · SIDE'][rig.garageView];};
  el('compare-car').onclick=()=>{rig.compare=!rig.compare;el('compare-car').textContent=rig.compare?'SHOW FINAL VX-8':'COMPARE CLEAN VX-8';};
@@ -100,11 +105,12 @@ async function boot(){
  function visual(dt:number,alpha:number){
   const active=run.phase==='driving',step=active?dt:0;fxTime+=step;
   damageFX.update(run.hp,fxTime,reduced);scuffs.visible=run.hp<=80;
-  car.position.lerpVectors(chassis.previous,chassis.current,alpha);car.rotation.y=chassis.yaw;
+  car.position.lerpVectors(chassis.previous,chassis.current,alpha);const delta=chassis.yaw-chassis.previousYaw;
+  car.rotation.y=chassis.previousYaw+alpha*Math.atan2(Math.sin(delta),Math.cos(delta));
   car.rotation.z=reduced?0:-chassis.steering*Math.min(Math.abs(chassis.speed)*.002,.035);
   cleanCar.position.copy(car.position);cleanCar.quaternion.copy(car.quaternion);
   car.visible=!(run.phase==='results'&&rig.compare);cleanCar.visible=!car.visible;
-  wheelSpin+=chassis.speed*step/.34;
+  wheelSpin=T.MathUtils.lerp(chassis.previousSpin,chassis.spin,alpha);
   for(const n of wheelNames){
    const w=car.getObjectByName(n)!;w.rotation.copy(wheelRotations.get(n)!);w.rotateX(wheelSpin);
    if(n.startsWith('Wheel_F'))w.rotateY(chassis.steering*.3);
@@ -112,7 +118,7 @@ async function boot(){
   for(const n of ['Door_L','Door_R'])car.getObjectByName(n)!.visible=run.doors;
   for(const n of ['Strut_L','Strut_R'])car.getObjectByName(n)!.visible=run.struts;
   car.getObjectByName('Battery')!.visible=run.battery;car.getObjectByName('Turbo')!.visible=run.turbo;
-  for(const n of ['Lamp_L','Lamp_R'])car.getObjectByName(n)!.visible=run.battery;
+  for(const n of ['Lamp_L','Lamp_R'])car.getObjectByName(n)!.visible=run.battery&&(run.hp>59||n==='Lamp_R');
   headlights.intensity=run.battery?(run.s>1650&&run.s<2250&&run.choices.second!=='coast'?100:35):0;
   car.getObjectByName('BrakeLights')?.traverse(o=>{if(o instanceof T.Mesh)
    for(const m of Array.isArray(o.material)?o.material:[o.material])if(m instanceof T.MeshStandardMaterial)
@@ -122,19 +128,22 @@ async function boot(){
   }
   release.update(step);deployment.update(step*(run.window>0?.4:1));
   if(world.rails.children.length){railAge=Math.min(1,railAge+step*1.2);world.rails.children.forEach(o=>o.scale.z=railAge);}
-  const s=-car.position.z;world.update(s,step);expedition.update(run,step,reduced);
-  storm=atmosphere.update(run,car.position,reduced,()=>sound.effect('thunder'));
-  world.surfaces.wet(storm);city.update(s,fxTime,reduced);
+  const s=-car.position.z;world.update(s,step);expedition.update(run,step,reduced,quality.low);
+  storm=atmosphere.update(run,car.position,reduced,()=>sound.effect('thunder'),quality.low);
+  world.surfaces.wet(storm);city.update(s,fxTime,reduced,quality.low);
   shadow.update(car.position,chassis.yaw,roadY(s));
   const wet=Math.max(storm,run.choices.first==='flooded'&&s>850&&s<1450?.7:0);
   roadFX.update(run,car.position,chassis.yaw,step,wet,input.down('Space'),impact,reduced);impact=0;
   rig.update(dt,run,car,chassis,reduced,shake);
   if(run.passengers.aboard.length>lastPassengers){sound.effect('rescue');lastPassengers=run.passengers.aboard.length;}
   if(active&&run.seconds<=lastCountdown&&run.seconds>0){sound.effect('countdown');lastCountdown=Math.max(0,lastCountdown-10);}
-  if(run.phase==='results'&&!lastResult){sound.effect(run.record?'victory':'failure');lastResult=true;}
+  if(run.phase==='results'&&!lastResult){sound.effect(run.record?'horn':'failure');lastResult=true;}
   if(run.record&&savedRun!==run){savedRun=run;try{saveRecord(localStorage,run.record);}catch{}showRecords();}
   sound.update(chassis.speed,active,input.down('KeyW','ArrowUp')?1:0,storm,run.turboTime>0);
-  updateUI(run,chassis.speed);renderer.render(world.scene,camera);
+  updateUI(run,chassis.speed);
+  const arrival=!!run.record&&!reduced&&rig.arriving;
+  el('skip').classList.toggle('hidden',!arrival);document.body.classList.toggle('arrival',arrival);
+  renderer.render(world.scene,camera);
  }
  function animate(now:number){
   if(stopped)return;frame=requestAnimationFrame(animate);
@@ -154,7 +163,7 @@ async function boot(){
   if(run.phase==='armed'&&input.down('KeyW','ArrowUp'))run.throttle();
   if(run.phase==='driving'){
    accumulator+=real;let steps=0;
-   while(accumulator>=1/60&&steps++<6){
+   while(accumulator+1e-9>=1/60&&steps++<6&&run.phase==='driving'){
     const pos=chassis.body.translation();run.context(-pos.z,pos.x,chassis.speed);
     const dt=run.advance(1/60,-pos.z);
     if(input.take('KeyQ')){
@@ -174,9 +183,8 @@ async function boot(){
        heardHazards.add(i);sound.effect(hazards[i].kind.includes('Storm')?'thunder':'collapse');
       }
      }
-     if(input.down('KeyR'))run.recoverHold+=dt;else run.recoverHold=0;
-     if(run.recoverHold>=1)chassis.recover(run);
-     simAccumulator+=dt;
+     if(run.holdRecovery(input.down('KeyR'),1/60))chassis.recover(run);
+     scale=dt*60;simAccumulator+=dt;
      while(simAccumulator+1e-9>=1/60&&run.phase==='driving'){
       const wasAirborne=chassis.grounded===0,vertical=chassis.body.linvel().y;
       chassis.step(1/60,input,run);simAccumulator=Math.max(0,simAccumulator-1/60);
@@ -184,10 +192,11 @@ async function boot(){
       if(chassis.impact>0){impact=chassis.impact;sound.effect('impact');el('caption').textContent=`Impact · −${Math.ceil(impact)} condition`;}
      }
     }
-    accumulator-=1/60;
+    accumulator=Math.max(0,accumulator-1/60);
    }
   }else{accumulator=simAccumulator=0;input.pressed.clear();}
-  visual(real,Math.min(1,simAccumulator/(1/60)));
+  if(epoch!==chassis.epoch){epoch=chassis.epoch;rig.snap();}
+  visual(real,run.phase==='driving'?Math.min(1,(simAccumulator+accumulator*scale)*60):1);
  }
  function dispose(){
   stopped=true;cancelAnimationFrame(frame);input.dispose();sound.dispose();window.removeEventListener('resize',resize);

@@ -41,6 +41,10 @@ export class SurfaceLibrary {
     points.forEach(([a,b],j)=>j?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.stroke();
    }
   }
+  for(let i=0;i<7;i++){
+   rc.fillStyle='rgba(90,90,90,.18)';rc.beginPath();
+   rc.ellipse(90+r()*330,90+r()*330,8+r()*22,20+r()*60,r()*.3,0,Math.PI*2);rc.fill();
+  }
   const data=hc.getImageData(0,0,size,size).data,normal=canvas(size),nc=normal.getContext('2d')!,ni=nc.createImageData(size,size);
   const at=(x:number,y:number)=>data[(((y+size)%size)*size+(x+size)%size)*4];
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){

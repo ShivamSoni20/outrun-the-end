@@ -1,0 +1,96 @@
+{
+  "quality": "low",
+  "name": "expressway-coast-0",
+  "first": "expressway",
+  "second": "coast",
+  "seed": 0,
+  "requestedPeople": [],
+  "spend": "none",
+  "wallSeconds": 133.648,
+  "events": [
+    "choices {\"first\":null,\"second\":null}",
+    "zone opening at 311",
+    "choices {\"first\":\"expressway\",\"second\":null}",
+    "choices {\"first\":\"expressway\",\"second\":\"coast\"}",
+    "zone gate at 2361",
+    "zone turbo at 2861"
+  ],
+  "errors": [],
+  "state": {
+    "phase": "results",
+    "seconds": 49.09999999996516,
+    "hp": 100,
+    "route": "bypass",
+    "mode": "full",
+    "seed": 0,
+    "choices": {
+      "first": "expressway",
+      "second": "coast"
+    },
+    "zone": null,
+    "gate": "bypass",
+    "passengers": [],
+    "boarding": {
+      "holding": null,
+      "elapsed": 0,
+      "lateral": -0.3665368100202575,
+      "s": 3400.01708984375,
+      "speed": 26.570675552411572
+    },
+    "parts": {
+      "doors": true,
+      "struts": true,
+      "battery": true,
+      "turbo": true
+    },
+    "record": {
+      "score": 4049,
+      "people": 0,
+      "intact": 4,
+      "seconds": 49.09999999996516,
+      "seed": 0,
+      "route": "expressway / coast"
+    },
+    "resources": {
+      "used": [
+        0
+      ],
+      "wetGrip": 0.8800000000000001
+    },
+    "turboTime": 0,
+    "distance": 0,
+    "doors": true,
+    "struts": true,
+    "progress": 3400.01708984375,
+    "position": {
+      "x": 0.2554275393486023,
+      "y": 0.021975219249725342,
+      "z": -3400.01708984375
+    },
+    "speed": 26.570675552411572,
+    "steering": 1.1908626456275072e-13,
+    "yaw": 0.03247402013756499,
+    "grounded": 4,
+    "bodies": 292,
+    "colliders": 318,
+    "objects": 104,
+    "model": "VX8 • supplied GLB",
+    "dimensions": [
+      1.899999976158142,
+      1.4500000476837158,
+      4.5
+    ],
+    "drawCalls": 104,
+    "triangles": 107971,
+    "geometries": 190,
+    "textures": 40,
+    "storm": 0.9927515757015813,
+    "quality": "low",
+    "camera": "chase",
+    "avgFrameMs": 16.668997318398887,
+    "p95": 16.799999237060547,
+    "inputs": [
+      "KeyW"
+    ]
+  }
+}

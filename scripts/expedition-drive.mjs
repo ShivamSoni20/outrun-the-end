@@ -20,12 +20,12 @@ try{
  const initial=await page.evaluate(()=>window.outrun.snapshot());
  if(initial.mode!=='full')throw Error('Production full game required');
  await page.locator('summary').filter({hasText:'CONTROLS & SETTINGS'}).click();
- await page.locator('#quality').selectOption('low');
+ await page.locator('#quality').selectOption(args.quality??'low');
  for(let i=0;i<seed;i++)await page.getByRole('button',{name:'CHANGE PATTERN'}).click();
  await page.screenshot({path:output+'/'+name+'-garage.jpg',type:'jpeg',quality:85});
  await page.getByRole('button',{name:'START ENGINE'}).click();
  let lastZone=null,lastPeople='',lastChoice='',state=initial;const start=Date.now(),trace=[];let traceAt=-1;
- while(Date.now()-start<2400000){
+ while(Date.now()-start<350000){
   state=await page.evaluate(()=>window.outrun.snapshot());const s=-state.position.z,x=state.position.x,v=Math.abs(state.speed);
   if(state.phase==='results')break;
   if(state.zone!==lastZone){
@@ -73,7 +73,7 @@ try{
  await page.screenshot({path:output+'/'+name+'-result.jpg',type:'jpeg',quality:85});
  await page.waitForTimeout(2600);
  await page.screenshot({path:output+'/'+name+'-ending.jpg',type:'jpeg',quality:85});
- const report={name,first,second,seed,requestedPeople:people,spend,wallSeconds,events,errors,state};
+ const report={quality:args.quality??"low",name,first,second,seed,requestedPeople:people,spend,wallSeconds,events,errors,state};
  fs.writeFileSync(output+'/'+name+'-trace.json',JSON.stringify(trace,null,2));
  fs.writeFileSync(output+'/'+name+'.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));
  if(state.phase!=='results'||!state.record||state.choices.first!==first||state.choices.second!==second||people.some(p=>!state.passengers.includes(p))||errors.length)process.exitCode=1;

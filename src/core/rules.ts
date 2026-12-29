@@ -72,7 +72,10 @@ export class Run {
    }
   }
   const hit=this.director.crossing(this.s,this.lateral-(pathX(this.s,this.choices)-baseX(this.s)),this.choices);
-  if(hit>=0){const damage=this.hit(11,100+hit);if(damage)this.tell('Hazard impact · −'+Math.ceil(damage)+' HP');}
+  if(this.s>3250&&!this.closedZones.has('arrival')&&this.passengers.aboard.length){
+   this.closedZones.add('arrival');this.tell(this.passengers.aboard[0]+' · There’s the ferry. We made it.');
+  }
+  if(hit>=0){const damage=this.hit(11,100+hit);if(damage)this.tell((this.passengers.aboard.length?this.passengers.aboard[0]+' · Hold on! ':'')+'Hazard impact · −'+Math.ceil(damage)+' HP');}
  }
  closedZones=new Set<string>();
  advance(realDt:number,progress:number){
@@ -87,7 +90,15 @@ export class Run {
  }
  checkEnd(progress=this.progress){if(this.hp<=0||this.seconds<=0){this.phase='results';this.result=this.hp<=0?'Vehicle disabled':'Ferry departed';}else if(this.mode==='opening'&&progress>=620&&this.decided){this.phase='results';this.result='Opening checkpoint reached';}else if(this.mode==='full'&&progress>=FINISH&&this.visited.length>=checkpoints.length-1){this.phase='results';this.result=ending(this.passengers.aboard.length);this.record=makeRecord(this.passengers.aboard.length,this.inventory.intact,this.seconds,this.seed,this.choices);}}
  hit(speed:number,id:number){if(this.phase!=='driving'||speed<4)return 0;const elapsed=180-this.seconds;if(elapsed-(this.hitAt.get(id)??-10)<0.75)return 0;this.hitAt.set(id,elapsed);const damage=Math.min(30,(speed-4)*1.7*(this.doors?1:1.25));this.hp=Math.max(0,this.hp-damage);this.checkEnd();return damage;}
- recover(){if(this.phase!=='driving')return false;this.seconds=Math.max(0,this.seconds-3);this.recoverHold=0;this.boardingHeld=false;this.checkEnd();return true;}
+ private latched=false;
+ holdRecovery(held:boolean,dt:number){
+  if(!held){this.recoverHold=0;this.latched=false;return false;}
+  if(this.latched)return false;
+  this.recoverHold+=dt;
+  if(this.recoverHold+1e-9<1)return false;
+  this.latched=true;return true;
+ }
+ recover(){if(this.phase!=='driving')return false;this.latched=true;this.seconds=Math.max(0,this.seconds-3);this.recoverHold=0;this.boardingHeld=false;this.checkEnd();return true;}
  get safe(){return safePosition(this.s);}
 }
 export const roadX=(s:number)=> 22*(1-Math.cos(Math.max(0,s-50)/180));

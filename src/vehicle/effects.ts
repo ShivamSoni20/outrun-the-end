@@ -48,7 +48,7 @@ export class VehicleEffects {
   if(this.hood){this.hood.rotation.copy(this.hoodRotation);if(hp<=60){this.hood.rotation.x+=0.035;this.hood.rotation.z+=0.025;}}
   if(this.bumper){this.bumper.position.copy(this.bumperPosition);if(hp<=40){this.bumper.position.z-=0.12;this.bumper.position.y-=0.05;}}
   this.cracks.visible=hp<=60;
-  this.smoke.forEach((m,i)=>{m.visible=hp<=40;const t=(time*0.5+i/12)%1;m.position.set(Math.sin(i*8)*0.5+t*0.3,0.95+t*1.7,-1.5+t*1.9);m.scale.setScalar(0.05+t*0.32);});
+  this.smoke.forEach((m,i)=>{m.visible=hp<=20||hp<=40&&i<5;const t=(time*0.5+i/12)%1;m.position.set(Math.sin(i*8)*0.5+t*0.3,0.95+t*1.7,-1.5+t*1.9);m.scale.setScalar(0.05+t*0.32);});
   this.sparks.forEach((m,i)=>{m.visible=hp<=20&&!reduced;const t=(time*2+i/10)%1;m.position.set(Math.sin(i*9)*t,0.6+t*(1-t)*2,-1.9+t*1.4);m.rotation.y=i;});
  }
 }

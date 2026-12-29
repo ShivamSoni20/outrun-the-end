@@ -88,3 +88,8 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
 @media(pointer:coarse){
  #touch{bottom:max(12px,env(safe-area-inset-bottom));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right))}
 }
+
+#skip{position:fixed;right:4vw;bottom:6vh;z-index:20}
+.arrival #results{opacity:0;pointer-events:none}
+.arrival #results:focus-within{opacity:1;pointer-events:auto}
+.route-cue{text-shadow:0 2px 5px #081522}

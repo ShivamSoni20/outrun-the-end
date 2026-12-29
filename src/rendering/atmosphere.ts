@@ -48,7 +48,7 @@ export class Atmosphere {
   this.waterMat=new T.ShaderMaterial({uniforms:{time:{value:0},storm:{value:0},sunDir:{value:this.sunDirection}},
   vertexShader:`uniform float time;uniform float storm;varying vec3 world;
    void main(){vec4 p=modelMatrix*vec4(position,1.);
-    p.y+=(sin(p.x*.032+time*.7)+sin(p.z*.047+p.x*.018-time*.5))*(.22+storm*.28);
+    p.y+=(sin(p.x*.032+time*.7)+sin(p.z*.047+p.x*.018-time*.5))*min(.22+storm*.28,abs(p.y)*.4);
     world=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
   fragmentShader:`uniform float time;uniform float storm;uniform vec3 sunDir;varying vec3 world;
    void main(){
@@ -86,11 +86,11 @@ export class Atmosphere {
    }`});
   this.rain=new T.LineSegments(rg,this.rainMat);this.rain.frustumCulled=false;scene.add(this.rain);
  }
- update(run:Run,position:T.Vector3,reduced:boolean,onThunder:()=>void){
+ update(run:Run,position:T.Vector3,reduced:boolean,onThunder:()=>void,low=false){
   const time=180-run.seconds,storm=weatherLevel(run.seconds,run.s);
   this.sky.position.copy(position);this.ocean.position.x=position.x-350;this.ocean.position.z=position.z-250;
   const indoors=run.choices.second==='tunnel'&&run.s>=1800&&run.s<=2082;
-  this.rain.position.copy(position);this.rain.visible=storm>.26&&!reduced&&run.phase!=='garage'&&!indoors;
+  this.rain.geometry.setDrawRange(0,low?800:1700);this.rain.position.copy(position);this.rain.visible=storm>.26&&!reduced&&run.phase!=='garage'&&!indoors;
   for(const m of [this.skyMat,this.waterMat]){m.uniforms.time.value=reduced?0:time;m.uniforms.storm.value=storm;}
   this.rainMat.uniforms.time.value=time;this.rainMat.uniforms.strength.value=T.MathUtils.smoothstep(storm,.26,.65);
   this.sun.intensity=3.6-storm*2.0;this.sun.color.setHex(0xffd39a).lerp(new T.Color(0xb6c9df),storm*.7);

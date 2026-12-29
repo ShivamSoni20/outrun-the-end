@@ -142,8 +142,10 @@ export class ExpeditionWorld {
    this.prop(g,this.dark,-1.1,1.1,0,0.12,2.2,0.12);
    const person=new T.Group();g.add(person);this.people.push(person);
    const head=new T.Mesh(new T.SphereGeometry(0.19,10,8),this.lineMat);head.position.set(0,1.6,0);person.add(head);
-   this.prop(person,this.dark,0,0.95,0,0.5,0.8,0.32);
+   this.prop(person,this.amber,0,0.95,0,0.5,0.8,0.32);
    for(const side of [-1,1])this.prop(person,this.dark,side*0.14,0.38,0,0.18,0.7,0.22);
+   for(const side of [-1,1])this.prop(person,this.dark,side*.33,1.12,0,.14,.55,.16);
+   this.prop(person,this.lineMat,0,1.12,0,.52,.09,.34);
    this.label(g,p.name.toUpperCase(),0,2.4,0);this.world.scene.add(g);this.stops.push(g);
   }
   for(let i=0;i<2;i++){const g=new T.Group();this.world.scene.add(g);this.supplies.push(g);
@@ -240,8 +242,8 @@ export class ExpeditionWorld {
    ||(s>3075&&s<3315&&branchOffset(s,3090,3300,22)<=14);
  }
  private gateLift=0;
- update(run:Run,dt:number,reduced=false){
-  for(const c of this.chunks)c.group.visible=Math.abs(c.s-run.s)<550;
+ update(run:Run,dt:number,reduced=false,low=false){
+  for(const c of this.chunks)c.group.visible=Math.abs(c.s-run.s)<(low?320:500);
   this.gateLift=T.MathUtils.damp(this.gateLift,run.gate==='open'?1:0,5,dt);
   this.gate.position.y=this.gateLift*4;this.gate.visible=this.gateLift<0.99;this.gateBody.setEnabled(run.gate!=='open');
   const serviceOpen=run.passengers.aboard.includes('Noah');this.serviceGate.visible=!serviceOpen;this.serviceBody.setEnabled(!serviceOpen);
@@ -250,7 +252,7 @@ export class ExpeditionWorld {
   this.supplies.forEach((g,i)=>{const s=supplyPosition(i,run.seed);g.position.set(baseX(s),baseY(s),-s);g.visible=!run.resources.used.has(i)&&Math.abs(s-run.s)<180;});
   this.hazards.forEach((g,i)=>{
    const h=run.director.event(i,run.choices)!;const d=h.s-run.s;
-   g.visible=d<170&&d>-25;
+   g.visible=d<170&&d>-25&&(!run.director.triggered.has(i)||d<=0);
    const fracture=this.fractures.get(i);
    if(!g.visible){if(fracture)fracture.group.visible=false;return;}
    const x=baseX(h.s)+(h.lane*3)+(run.choices.first==='flooded'?branchOffset(h.s,850,1450,38):0)+(run.choices.second==='coast'?branchOffset(h.s,1650,2250,42):0);

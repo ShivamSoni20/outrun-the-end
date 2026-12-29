@@ -1,0 +1,109 @@
+{
+  "quality": "medium",
+  "name": "expressway-tunnel-1",
+  "first": "expressway",
+  "second": "tunnel",
+  "seed": 0,
+  "requestedPeople": [
+    "Maya",
+    "Sofia",
+    "Noah"
+  ],
+  "spend": "all",
+  "wallSeconds": 140.3,
+  "events": [
+    "choices {\"first\":null,\"second\":null}",
+    "zone opening at 311",
+    "aboard Maya",
+    "choices {\"first\":\"expressway\",\"second\":null}",
+    "aboard Maya,Sofia",
+    "choices {\"first\":\"expressway\",\"second\":\"tunnel\"}",
+    "zone gate at 2360",
+    "aboard Maya,Sofia,Noah",
+    "zone turbo at 2861",
+    "choices {\"first\":\"expressway\",\"second\":\"tunnel\",\"service\":true}"
+  ],
+  "errors": [],
+  "state": {
+    "phase": "results",
+    "seconds": 42.433333333298236,
+    "hp": 100,
+    "route": "rails",
+    "mode": "full",
+    "seed": 0,
+    "choices": {
+      "first": "expressway",
+      "second": "tunnel",
+      "service": true
+    },
+    "zone": null,
+    "gate": "open",
+    "passengers": [
+      "Maya",
+      "Sofia",
+      "Noah"
+    ],
+    "boarding": {
+      "holding": null,
+      "elapsed": 0,
+      "lateral": -0.24011249534611245,
+      "s": 3400.129638671875,
+      "speed": 26.575409247041907
+    },
+    "parts": {
+      "doors": false,
+      "struts": true,
+      "battery": false,
+      "turbo": false
+    },
+    "record": {
+      "score": 31042,
+      "people": 3,
+      "intact": 1,
+      "seconds": 42.433333333298236,
+      "seed": 0,
+      "route": "expressway / tunnel / service lane"
+    },
+    "resources": {
+      "used": [
+        0
+      ],
+      "wetGrip": 0.8
+    },
+    "turboTime": 0,
+    "distance": 0,
+    "doors": false,
+    "struts": true,
+    "progress": 3400.129638671875,
+    "position": {
+      "x": 0.37860825657844543,
+      "y": 0.021975159645080566,
+      "z": -3400.129638671875
+    },
+    "speed": 26.575409247041907,
+    "steering": 5.59394022399883e-35,
+    "yaw": 0.032400458691213024,
+    "grounded": 4,
+    "bodies": 294,
+    "colliders": 320,
+    "objects": 104,
+    "model": "VX8 • supplied GLB",
+    "dimensions": [
+      1.899999976158142,
+      1.4500000476837158,
+      4.5
+    ],
+    "drawCalls": 78,
+    "triangles": 100427,
+    "geometries": 193,
+    "textures": 40,
+    "storm": 0.9927619486983424,
+    "quality": "medium",
+    "camera": "chase",
+    "avgFrameMs": 16.66705050901296,
+    "p95": 16.899999618530273,
+    "inputs": [
+      "KeyW"
+    ]
+  }
+}

@@ -30,6 +30,7 @@ test('finish, records, retry and new route',async({page})=>{
  await page.evaluate(()=> (window as any).outrun.fullFixture(3399,1));
  await page.keyboard.down('w');await expect(page.locator('#result-title')).toHaveText('Solo crossing',{timeout:15000});await page.keyboard.up('w');
  await expect(page.locator('#result-score')).toContainText('Score');
+ await page.locator('#skip').click();
  await page.getByRole('button',{name:'NEW ROUTE'}).click();expect((await snap(page)).seed).toBe(2);
  await expect(page.locator('#garage')).toBeVisible();
 });

@@ -68,3 +68,9 @@ The visual capture scripts require installed Chrome. With `npm run dev:test` run
 The supplied VX8 model remains in `public/models/VX8.glb`. Set `vehicleUrl: null` in `src/data/assets.ts` to use the procedural fallback. See [asset licenses](docs/ASSET-LICENSES.md) for provenance and [rendering architecture](docs/RENDERING-ARCHITECTURE.md) for implementation details.
 
 See the [Phase 3 report](docs/PHASE-3-TEST-REPORT.md), [baseline audit](docs/PHASE-3-BASELINE-AUDIT.md) and [performance report](docs/PERFORMANCE-REPORT.md) for verification and limitations. Earlier reports remain in `docs/`.
+
+## Phase 4 local review
+
+Run `npm run dev` to play. Hold R for one second to recover, then release before using it again. Each recovery costs three seconds. Camera response is adjustable in settings. Skip Arrival advances to the final comparison.
+
+See the [release checklist](docs/RELEASE-CHECKLIST.md) and [test report](docs/PHASE-4-TEST-REPORT.md). After building, `node scripts/verify4.mjs` runs a local preview and keyboard drives. `node scripts/review4.mjs phase4-pass3` captures diagnostic views.

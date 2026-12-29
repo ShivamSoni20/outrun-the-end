@@ -21,11 +21,11 @@ try{
    }requestAnimationFrame(tick);});
    const sorted=[...times].sort((a,b)=>a-b);
    return {frames:times.length,elapsedMs:last-start,fps:times.length*1000/(last-start),
-    p95Ms:sorted[Math.floor((sorted.length-1)*.95)],maxMs:sorted.at(-1),
+    median:sorted[Math.floor(sorted.length*.5)],p99:sorted[Math.floor(sorted.length*.99)],over33:times.filter(t=>t>33).length,over50:times.filter(t=>t>50).length,p95Ms:sorted[Math.floor((sorted.length-1)*.95)],maxMs:sorted.at(-1),
     heapBytes:performance.memory?.usedJSHeapSize??null};
   });
   await page.keyboard.up('w');const snapshot=await page.evaluate(()=>window.outrun.snapshot());
   results.push({width,height,quality,timing,snapshot,errors});await context.close();
  }
- fs.writeFileSync('artifacts/phase3-screenshots/production/driving-measurements.json',JSON.stringify(results,null,2));
+ fs.writeFileSync('artifacts/phase4-performance/after.json',JSON.stringify(results,null,2));
 }finally{await browser.close();}

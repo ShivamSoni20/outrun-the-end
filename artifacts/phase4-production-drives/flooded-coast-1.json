@@ -1,0 +1,109 @@
+{
+  "quality": "medium",
+  "name": "flooded-coast-1",
+  "first": "flooded",
+  "second": "coast",
+  "seed": 0,
+  "requestedPeople": [
+    "Maya",
+    "Sofia",
+    "Noah"
+  ],
+  "spend": "all",
+  "wallSeconds": 142.24,
+  "events": [
+    "choices {\"first\":null,\"second\":null}",
+    "zone opening at 310",
+    "aboard Maya",
+    "choices {\"first\":\"flooded\",\"second\":null}",
+    "aboard Maya,Sofia",
+    "choices {\"first\":\"flooded\",\"second\":\"coast\"}",
+    "zone gate at 2361",
+    "aboard Maya,Sofia,Noah",
+    "zone turbo at 2861",
+    "choices {\"first\":\"flooded\",\"second\":\"coast\",\"service\":true}"
+  ],
+  "errors": [],
+  "state": {
+    "phase": "results",
+    "seconds": 40.51666666663168,
+    "hp": 100,
+    "route": "rails",
+    "mode": "full",
+    "seed": 0,
+    "choices": {
+      "first": "flooded",
+      "second": "coast",
+      "service": true
+    },
+    "zone": null,
+    "gate": "open",
+    "passengers": [
+      "Maya",
+      "Sofia",
+      "Noah"
+    ],
+    "boarding": {
+      "holding": null,
+      "elapsed": 0,
+      "lateral": -0.24654036472260943,
+      "s": 3400.373046875,
+      "speed": 26.57519122078477
+    },
+    "parts": {
+      "doors": false,
+      "struts": true,
+      "battery": false,
+      "turbo": false
+    },
+    "record": {
+      "score": 31040,
+      "people": 3,
+      "intact": 1,
+      "seconds": 40.51666666663168,
+      "seed": 0,
+      "route": "flooded / coast / service lane"
+    },
+    "resources": {
+      "used": [
+        0
+      ],
+      "wetGrip": 0.8800000000000001
+    },
+    "turboTime": 0,
+    "distance": 0,
+    "doors": false,
+    "struts": true,
+    "progress": 3400.373046875,
+    "position": {
+      "x": 0.36519408226013184,
+      "y": 0.021975159645080566,
+      "z": -3400.373046875
+    },
+    "speed": 26.57519122078477,
+    "steering": 7.949329442452294e-35,
+    "yaw": 0.03224131222619725,
+    "grounded": 4,
+    "bodies": 294,
+    "colliders": 320,
+    "objects": 104,
+    "model": "VX8 • supplied GLB",
+    "dimensions": [
+      1.899999976158142,
+      1.4500000476837158,
+      4.5
+    ],
+    "drawCalls": 78,
+    "triangles": 100447,
+    "geometries": 192,
+    "textures": 40,
+    "storm": 0.9927843577832806,
+    "quality": "medium",
+    "camera": "chase",
+    "avgFrameMs": 17.605285599600535,
+    "p95": 16.799999237060547,
+    "inputs": [
+      "KeyW"
+    ]
+  }
+}

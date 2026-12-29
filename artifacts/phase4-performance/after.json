@@ -1,0 +1,170 @@
+[
+  {
+    "width": 1920,
+    "height": 1080,
+    "quality": "auto",
+    "timing": {
+      "frames": 695,
+      "elapsedMs": 12015.8,
+      "fps": 57.84050999517302,
+      "median": 16.69999999999891,
+      "p99": 33.599999999998545,
+      "over33": 24,
+      "over50": 1,
+      "p95Ms": 17,
+      "maxMs": 54.099999999999454,
+      "heapBytes": 31047056
+    },
+    "snapshot": {
+      "phase": "driving",
+      "seconds": 167.9499999999904,
+      "hp": 52.420529270172125,
+      "route": "undecided",
+      "mode": "full",
+      "seed": 0,
+      "choices": {
+        "first": null,
+        "second": null
+      },
+      "zone": null,
+      "gate": "pending",
+      "passengers": [],
+      "boarding": {
+        "holding": null,
+        "elapsed": 0,
+        "lateral": -5.01900749429552,
+        "s": 210.347900390625,
+        "speed": 13.251260757446289
+      },
+      "parts": {
+        "doors": true,
+        "struts": true,
+        "battery": true,
+        "turbo": true
+      },
+      "record": null,
+      "resources": {
+        "used": [],
+        "wetGrip": 0.8
+      },
+      "turboTime": 0,
+      "distance": 3208.1709929207505,
+      "doors": true,
+      "struts": true,
+      "progress": 210.347900390625,
+      "position": {
+        "x": 3.1689722537994385,
+        "y": 0.021975338459014893,
+        "z": -210.56875610351562
+      },
+      "speed": 13.284940719604492,
+      "steering": 0,
+      "yaw": 0,
+      "grounded": 4,
+      "bodies": 292,
+      "colliders": 318,
+      "objects": 104,
+      "model": "VX8 • supplied GLB",
+      "dimensions": [
+        1.899999976158142,
+        1.4500000476837158,
+        4.5
+      ],
+      "drawCalls": 159,
+      "triangles": 156975,
+      "geometries": 142,
+      "textures": 27,
+      "storm": 0,
+      "quality": "auto",
+      "camera": "chase",
+      "avgFrameMs": 16.67506748848855,
+      "p95": 17,
+      "inputs": []
+    },
+    "errors": []
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "quality": "low",
+    "timing": {
+      "frames": 720,
+      "elapsedMs": 12015.900000000001,
+      "fps": 59.9206051981125,
+      "median": 16.69999999999891,
+      "p99": 16.899999999999636,
+      "over33": 1,
+      "over50": 0,
+      "p95Ms": 16.80000000000109,
+      "maxMs": 33.399999999999636,
+      "heapBytes": 28817342
+    },
+    "snapshot": {
+      "phase": "driving",
+      "seconds": 167.9666666666571,
+      "hp": 52.420529270172125,
+      "route": "undecided",
+      "mode": "full",
+      "seed": 0,
+      "choices": {
+        "first": null,
+        "second": null
+      },
+      "zone": null,
+      "gate": "pending",
+      "passengers": [],
+      "boarding": {
+        "holding": null,
+        "elapsed": 0,
+        "lateral": -5.019015781417499,
+        "s": 210.12759399414062,
+        "speed": 13.217155456542969
+      },
+      "parts": {
+        "doors": true,
+        "struts": true,
+        "battery": true,
+        "turbo": true
+      },
+      "record": null,
+      "resources": {
+        "used": [],
+        "wetGrip": 0.8
+      },
+      "turboTime": 0,
+      "distance": 3208.1709929207505,
+      "doors": true,
+      "struts": true,
+      "progress": 210.12759399414062,
+      "position": {
+        "x": 3.147979497909546,
+        "y": 0.021975338459014893,
+        "z": -210.347900390625
+      },
+      "speed": 13.251260757446289,
+      "steering": 0,
+      "yaw": 0,
+      "grounded": 4,
+      "bodies": 292,
+      "colliders": 318,
+      "objects": 104,
+      "model": "VX8 • supplied GLB",
+      "dimensions": [
+        1.899999976158142,
+        1.4500000476837158,
+        4.5
+      ],
+      "drawCalls": 144,
+      "triangles": 143482,
+      "geometries": 141,
+      "textures": 27,
+      "storm": 0,
+      "quality": "low",
+      "camera": "chase",
+      "avgFrameMs": 16.665563331274285,
+      "p95": 16.799999237060547,
+      "inputs": []
+    },
+    "errors": []
+  }
+]

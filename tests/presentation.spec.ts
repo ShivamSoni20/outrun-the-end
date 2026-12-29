@@ -7,6 +7,7 @@ test('result comparison can switch between the final and clean vehicle',async({p
   game.set({phase:'results',result:'Full cabin',hp:40,
    record:{score:33000,people:3,intact:3,seconds:20,seed:0,route:'expressway / tunnel'}});
  });
+ await page.locator('#skip').click();
  await expect(page.locator('#results')).toBeVisible();
  await page.getByRole('button',{name:'COMPARE CLEAN VX-8'}).click();
  await expect(page.getByRole('button',{name:'SHOW FINAL VX-8'})).toBeVisible();
@@ -53,7 +54,7 @@ test('presentation settings and camera persist or reset as appropriate',async({p
  await page.evaluate(()=> (window as any).outrun.restart());
  expect((await snapshot(page)).camera).toBe('chase');
 });
-test('ten restarts restore weather, parts and world resources',async({page})=>{
+test('25 restarts restore weather, parts and world resources',async({page})=>{
  test.setTimeout(240000);
  await page.goto('/');await expect(page.locator('#loading')).toBeHidden({timeout:45000});
  await page.getByText('CONTROLS & SETTINGS').click();await page.locator('#quality').selectOption('low');
@@ -66,7 +67,7 @@ test('ten restarts restore weather, parts and world resources',async({page})=>{
  await expect.poll(async()=> (await snapshot(page)).storm).toBe(0);
  const before=await snapshot(page);
  const gpuCounts:{geometries:number;textures:number}[]=[];
- for(let i=0;i<10;i++){
+ for(let i=0;i<25;i++){
   await page.evaluate(()=>{const game=(window as any).outrun;game.fullFixture(2950);game.set({hp:25,doors:false,struts:false});});
   await expect.poll(async()=> (await snapshot(page)).storm).toBeGreaterThan(.5);
   await page.evaluate(()=> (window as any).outrun.restart());

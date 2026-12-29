@@ -1,0 +1,377 @@
+[
+  {
+    "resolution": [
+      1920,
+      1080
+    ],
+    "initial": {
+      "phase": "garage",
+      "seconds": 180,
+      "hp": 100,
+      "route": "undecided",
+      "mode": "full",
+      "seed": 0,
+      "choices": {
+        "first": null,
+        "second": null
+      },
+      "zone": null,
+      "gate": "pending",
+      "passengers": [],
+      "boarding": {
+        "holding": null,
+        "elapsed": 0,
+        "lateral": 0,
+        "s": 5,
+        "speed": 0
+      },
+      "parts": {
+        "doors": true,
+        "struts": true,
+        "battery": true,
+        "turbo": true
+      },
+      "record": null,
+      "resources": {
+        "used": [],
+        "wetGrip": 0.8
+      },
+      "turboTime": 0,
+      "distance": 3413.439203527917,
+      "doors": true,
+      "struts": true,
+      "progress": 0,
+      "position": {
+        "x": 0,
+        "y": 0.019999999552965164,
+        "z": -5
+      },
+      "speed": 0,
+      "steering": 0,
+      "yaw": 0,
+      "grounded": 0,
+      "bodies": 292,
+      "colliders": 318,
+      "objects": 104,
+      "model": "VX8 • supplied GLB",
+      "dimensions": [
+        1.899999976158142,
+        1.4500000476837158,
+        4.5
+      ],
+      "drawCalls": 101,
+      "triangles": 110756,
+      "geometries": 100,
+      "textures": 13,
+      "storm": 0,
+      "quality": "auto",
+      "camera": "chase",
+      "avgFrameMs": 160.0166985834711,
+      "p95": 63.29999923706055,
+      "inputs": []
+    },
+    "errors": []
+  },
+  {
+    "rendering": {
+      "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x000046A3) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+      "frames": 121,
+      "elapsedMs": 2007.7999999988824,
+      "frameP95": 16.899999999999636
+    }
+  },
+  {
+    "resolution": [
+      1440,
+      900
+    ],
+    "initial": {
+      "phase": "garage",
+      "seconds": 180,
+      "hp": 100,
+      "route": "undecided",
+      "mode": "full",
+      "seed": 0,
+      "choices": {
+        "first": null,
+        "second": null
+      },
+      "zone": null,
+      "gate": "pending",
+      "passengers": [],
+      "boarding": {
+        "holding": null,
+        "elapsed": 0,
+        "lateral": 0,
+        "s": 5,
+        "speed": 0
+      },
+      "parts": {
+        "doors": true,
+        "struts": true,
+        "battery": true,
+        "turbo": true
+      },
+      "record": null,
+      "resources": {
+        "used": [],
+        "wetGrip": 0.8
+      },
+      "turboTime": 0,
+      "distance": 3413.439203527917,
+      "doors": true,
+      "struts": true,
+      "progress": 0,
+      "position": {
+        "x": 0,
+        "y": 0.019999999552965164,
+        "z": -5
+      },
+      "speed": 0,
+      "steering": 0,
+      "yaw": 0,
+      "grounded": 0,
+      "bodies": 292,
+      "colliders": 318,
+      "objects": 104,
+      "model": "VX8 • supplied GLB",
+      "dimensions": [
+        1.899999976158142,
+        1.4500000476837158,
+        4.5
+      ],
+      "drawCalls": 101,
+      "triangles": 110756,
+      "geometries": 100,
+      "textures": 13,
+      "storm": 0,
+      "quality": "auto",
+      "camera": "chase",
+      "avgFrameMs": 58.08089637812047,
+      "p95": 16.799999237060547,
+      "inputs": []
+    },
+    "errors": []
+  },
+  {
+    "resolution": [
+      1280,
+      720
+    ],
+    "initial": {
+      "phase": "garage",
+      "seconds": 180,
+      "hp": 100,
+      "route": "undecided",
+      "mode": "full",
+      "seed": 0,
+      "choices": {
+        "first": null,
+        "second": null
+      },
+      "zone": null,
+      "gate": "pending",
+      "passengers": [],
+      "boarding": {
+        "holding": null,
+        "elapsed": 0,
+        "lateral": 0,
+        "s": 5,
+        "speed": 0
+      },
+      "parts": {
+        "doors": true,
+        "struts": true,
+        "battery": true,
+        "turbo": true
+      },
+      "record": null,
+      "resources": {
+        "used": [],
+        "wetGrip": 0.8
+      },
+      "turboTime": 0,
+      "distance": 3413.439203527917,
+      "doors": true,
+      "struts": true,
+      "progress": 0,
+      "position": {
+        "x": 0,
+        "y": 0.019999999552965164,
+        "z": -5
+      },
+      "speed": 0,
+      "steering": 0,
+      "yaw": 0,
+      "grounded": 0,
+      "bodies": 292,
+      "colliders": 318,
+      "objects": 104,
+      "model": "VX8 • supplied GLB",
+      "dimensions": [
+        1.899999976158142,
+        1.4500000476837158,
+        4.5
+      ],
+      "drawCalls": 101,
+      "triangles": 110756,
+      "geometries": 100,
+      "textures": 13,
+      "storm": 0,
+      "quality": "auto",
+      "camera": "chase",
+      "avgFrameMs": 53.370619463159116,
+      "p95": 33.5,
+      "inputs": []
+    },
+    "errors": []
+  },
+  {
+    "resolution": [
+      844,
+      390
+    ],
+    "initial": {
+      "phase": "garage",
+      "seconds": 180,
+      "hp": 100,
+      "route": "undecided",
+      "mode": "full",
+      "seed": 0,
+      "choices": {
+        "first": null,
+        "second": null
+      },
+      "zone": null,
+      "gate": "pending",
+      "passengers": [],
+      "boarding": {
+        "holding": null,
+        "elapsed": 0,
+        "lateral": 0,
+        "s": 5,
+        "speed": 0
+      },
+      "parts": {
+        "doors": true,
+        "struts": true,
+        "battery": true,
+        "turbo": true
+      },
+      "record": null,
+      "resources": {
+        "used": [],
+        "wetGrip": 0.8
+      },
+      "turboTime": 0,
+      "distance": 3413.439203527917,
+      "doors": true,
+      "struts": true,
+      "progress": 0,
+      "position": {
+        "x": 0,
+        "y": 0.019999999552965164,
+        "z": -5
+      },
+      "speed": 0,
+      "steering": 0,
+      "yaw": 0,
+      "grounded": 0,
+      "bodies": 292,
+      "colliders": 318,
+      "objects": 104,
+      "model": "VX8 • supplied GLB",
+      "dimensions": [
+        1.899999976158142,
+        1.4500000476837158,
+        4.5
+      ],
+      "drawCalls": 101,
+      "triangles": 110756,
+      "geometries": 100,
+      "textures": 13,
+      "storm": 0,
+      "quality": "auto",
+      "camera": "chase",
+      "avgFrameMs": 61.0331022755218,
+      "p95": 23.899999618530273,
+      "inputs": []
+    },
+    "errors": []
+  },
+  {
+    "resolution": [
+      390,
+      844
+    ],
+    "initial": {
+      "phase": "garage",
+      "seconds": 180,
+      "hp": 100,
+      "route": "undecided",
+      "mode": "full",
+      "seed": 0,
+      "choices": {
+        "first": null,
+        "second": null
+      },
+      "zone": null,
+      "gate": "pending",
+      "passengers": [],
+      "boarding": {
+        "holding": null,
+        "elapsed": 0,
+        "lateral": 0,
+        "s": 5,
+        "speed": 0
+      },
+      "parts": {
+        "doors": true,
+        "struts": true,
+        "battery": true,
+        "turbo": true
+      },
+      "record": null,
+      "resources": {
+        "used": [],
+        "wetGrip": 0.8
+      },
+      "turboTime": 0,
+      "distance": 3413.439203527917,
+      "doors": true,
+      "struts": true,
+      "progress": 0,
+      "position": {
+        "x": 0,
+        "y": 0.019999999552965164,
+        "z": -5
+      },
+      "speed": 0,
+      "steering": 0,
+      "yaw": 0,
+      "grounded": 0,
+      "bodies": 292,
+      "colliders": 318,
+      "objects": 104,
+      "model": "VX8 • supplied GLB",
+      "dimensions": [
+        1.899999976158142,
+        1.4500000476837158,
+        4.5
+      ],
+      "drawCalls": 80,
+      "triangles": 107393,
+      "geometries": 100,
+      "textures": 13,
+      "storm": 0,
+      "quality": "auto",
+      "camera": "chase",
+      "avgFrameMs": 60.44659041652629,
+      "p95": 17,
+      "inputs": []
+    },
+    "errors": []
+  }
+]

@@ -119,12 +119,12 @@ export class CityWorld {
     box(this.light,'light',x+side*5.65,y+.035,-s,.16,.055,.32);
     box(this.steel,'steel',x+side*4.8,y+.016,-s,.32,.022,.65);
    }
-   if(s%36===20){
+   if((s-start)%36===0){
     box(this.steel,'steel',x-7,y+3.1,-s,.14,6.2,.14);
     box(this.steel,'steel',x-6.3,y+6.1,-s,1.5,.13,.16);
     box(this.light,'light',x-5.7,y+6,-s,.85,.08,.28);
    }
-   if(s<700&&s%36===20){
+   if(s<700&&(s<300||s>470)&&(s-start)%36===0){
     const k=Math.floor(rnd(n+2)*3),sx=x+23+rnd(n)*8,z=-s,h=4.6+rnd(n+3)*4,w=8+rnd(n+4)*4,d=10;
     box(this.facade[k],'facade'+k,sx,y-1.8+h/2,z,w,h,d);
     box(this.steel,'steel',sx,y-1.8+h+.15,z,w+.5,.3,d+.5);
@@ -133,7 +133,7 @@ export class CityWorld {
     add('shop'+k,this.signPlane,this.shopSigns[k],sx,y+1.7,z+d/2+.08,w*.8,1.05,1);
     box(this.steel,'steel',sx,y+1.05,z+d/2+.7,w*.9,.14,1.5);
    }
-   if(s>935&&s<1370&&s%36===20){
+   if(s>935&&s<1370&&(s-start)%36===0){
     const sx=branchX(s,0)+17,z=-s,h=5+rnd(n+9)*5,k=1+Math.floor(rnd(n+3)*3);
     box(this.facade[k],'facade'+k,sx,y-1+h/2,z,8,h,11);
     box(this.concrete,'concrete',sx,y-1.2,z,9,.45,12);
@@ -144,6 +144,35 @@ export class CityWorld {
      box(this.steel,'steel',branchX(s,0)+side*5.2,y+.55,z,.1,1.1,.1);
      box(this.light,'light',branchX(s,0)+side*5.2,y+1,z,.16,.13,.16);
     }
+   }
+  }
+  for(let t=start;t<end;t+=6){
+   const s=t+3,y=baseY(s),z=-s;
+   const x=baseX(s)+branchOffset(s,850,1450,38)+branchOffset(s,1650,2250,42)+branchOffset(s,2390,2570,13);
+   if(s>300&&s<480||s>2840&&s<3310)continue;
+   const angle=-Math.atan2(baseX(s+2)-baseX(s-2),4);
+   box(this.concrete,'concrete',x+11,y-1.94,z,7,4,6.25,angle);
+   if((t-start)%24!==0||Math.abs(s-110)<15)continue;
+   box(this.steel,'steel',x+8,y+2.9,z,.14,5.8,.14);
+   box(this.light,'light',x+7.6,y+5.7,z,1.25,.12,.32);
+   box(this.steel,'steel',x+8,y+.46,z-2,.65,.92,.8);
+   if(s>1640&&s<2250)continue;
+   const k=s>2250?3:Math.floor(rnd(t)*3),h=k===3?8:12+Math.floor(rnd(t+1)*7)*3;
+   box(this.facade[k],'facade'+k,x+19,y+h/2-1,z,11,h+2,17,angle);
+   box(this.steel,'steel',x+19,y+h,z,11.5,.45,17.5,angle);
+   box(this.concrete,'concrete',x+18,y+h+1,z,4,2,5);
+   for(let j=3;j<h;j+=k===1?3:6){
+    box(this.concrete,'concrete',x+13,y+j,z,2,.18,16,angle);
+    box(this.steel,'steel',x+12.15,y+j+.7,z,.1,.15,16,angle);
+   }
+   box(this.steel,'steel',x+12.4,y+3,z,3,.25,14,angle);
+   box(this.light,'light',x+11,y+2.85,z,.14,.09,12,angle);
+   for(const dz of [-5,0,5])box(this.concrete,'concrete',x+11.5,y+1.5,z+dz,.4,3,.4);
+   if(rnd(t+7)<.4){
+    box(this.concrete,'concrete',x+9.5,y+.6,z,1.9,.75,4.4,angle,0x668594);
+    box(this.steel,'steel',x+9.5,y+1.18,z,1.7,.65,2.6,angle);
+    for(const dz of [-1.4,1.4])box(this.steel,'steel',x+9.5,y+.35,z+dz,2,.7,.65,angle);
+    box(this.light,'light',x+9.5,y+1.55,z,1,.14,.28,angle);
    }
   }
   const industrial=start>=2220&&start<2860,coast=start>=1450&&start<2220;
@@ -320,8 +349,8 @@ export class CityWorld {
   }
   group.name='Evacuation ferry';this.world.scene.add(group);
  }
- update(s:number,time:number,reduced:boolean){
-  for(const c of this.sectors)c.group.visible=Math.abs(c.s-s)<620;
+ update(s:number,time:number,reduced:boolean,low=false){
+  for(const c of this.sectors)c.group.visible=c.s>s-150&&c.s<s+(low?320:540);
   this.wind.value=reduced?0:time;
   for(let i=0;i<this.cranes.length;i++)this.cranes[i].rotation.y=reduced?0:Math.sin(time*.12+i)*.09;
  }
