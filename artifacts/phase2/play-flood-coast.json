@@ -1,0 +1,95 @@
+{
+  "name": "play-flood-coast",
+  "first": "flooded",
+  "second": "coast",
+  "seed": 1,
+  "requestedPeople": [
+    "Maya",
+    "Sofia",
+    "Noah"
+  ],
+  "spend": "jump",
+  "wallSeconds": 145.699,
+  "events": [
+    "choices {\"first\":null,\"second\":null}",
+    "zone opening at 310",
+    "aboard Maya",
+    "choices {\"first\":\"flooded\",\"second\":null}",
+    "aboard Maya,Sofia",
+    "choices {\"first\":\"flooded\",\"second\":\"coast\"}",
+    "zone gate at 2361",
+    "aboard Maya,Sofia,Noah",
+    "zone turbo at 2861",
+    "choices {\"first\":\"flooded\",\"second\":\"coast\",\"service\":true}"
+  ],
+  "errors": [],
+  "state": {
+    "phase": "results",
+    "seconds": 38.666666666631784,
+    "hp": 95,
+    "route": "jump",
+    "mode": "full",
+    "seed": 1,
+    "choices": {
+      "first": "flooded",
+      "second": "coast",
+      "service": true
+    },
+    "zone": null,
+    "gate": "open",
+    "passengers": [
+      "Maya",
+      "Sofia",
+      "Noah"
+    ],
+    "parts": {
+      "doors": true,
+      "struts": false,
+      "battery": false,
+      "turbo": false
+    },
+    "record": {
+      "score": 31038,
+      "people": 3,
+      "intact": 1,
+      "seconds": 38.666666666631784,
+      "seed": 1,
+      "route": "flooded / coast / service lane"
+    },
+    "resources": {
+      "used": [
+        0
+      ],
+      "wetGrip": 0.8800000000000001
+    },
+    "turboTime": 0,
+    "distance": 0,
+    "doors": true,
+    "struts": false,
+    "progress": 3400.31298828125,
+    "position": {
+      "x": 0.367301344871521,
+      "y": 0.021975159645080566,
+      "z": -3400.31298828125
+    },
+    "speed": 26.575406477585215,
+    "steering": 5.595827026359228e-35,
+    "yaw": 0.03228058571152128,
+    "grounded": 4,
+    "bodies": 292,
+    "colliders": 318,
+    "objects": 79,
+    "model": "VX8 • supplied GLB",
+    "dimensions": [
+      1.899999976158142,
+      1.4500000476837158,
+      4.5
+    ],
+    "drawCalls": 70,
+    "triangles": 59868,
+    "p95": 16.89999999999418,
+    "inputs": [
+      "KeyW"
+    ]
+  }
+}

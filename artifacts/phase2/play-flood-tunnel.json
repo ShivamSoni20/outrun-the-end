@@ -1,0 +1,82 @@
+{
+  "name": "play-flood-tunnel",
+  "first": "flooded",
+  "second": "tunnel",
+  "seed": 0,
+  "requestedPeople": [],
+  "spend": "none",
+  "wallSeconds": 137.51,
+  "events": [
+    "choices {\"first\":null,\"second\":null}",
+    "zone opening at 310",
+    "choices {\"first\":\"flooded\",\"second\":null}",
+    "choices {\"first\":\"flooded\",\"second\":\"tunnel\"}",
+    "zone gate at 2361",
+    "zone turbo at 2860"
+  ],
+  "errors": [],
+  "state": {
+    "phase": "results",
+    "seconds": 46.6499999999653,
+    "hp": 100,
+    "route": "bypass",
+    "mode": "full",
+    "seed": 0,
+    "choices": {
+      "first": "flooded",
+      "second": "tunnel"
+    },
+    "zone": null,
+    "gate": "bypass",
+    "passengers": [],
+    "parts": {
+      "doors": true,
+      "struts": true,
+      "battery": true,
+      "turbo": true
+    },
+    "record": {
+      "score": 4046,
+      "people": 0,
+      "intact": 4,
+      "seconds": 46.6499999999653,
+      "seed": 0,
+      "route": "flooded / tunnel"
+    },
+    "resources": {
+      "used": [
+        0
+      ],
+      "wetGrip": 0.8800000000000001
+    },
+    "turboTime": 0,
+    "distance": 0,
+    "doors": true,
+    "struts": true,
+    "progress": 3400.035400390625,
+    "position": {
+      "x": 0.0742245465517044,
+      "y": 0.021975159645080566,
+      "z": -3400.035400390625
+    },
+    "speed": 26.570674680964522,
+    "steering": 5.968525238351581e-13,
+    "yaw": 0.03246205283179202,
+    "grounded": 4,
+    "bodies": 292,
+    "colliders": 318,
+    "objects": 79,
+    "model": "VX8 • supplied GLB",
+    "dimensions": [
+      1.899999976158142,
+      1.4500000476837158,
+      4.5
+    ],
+    "drawCalls": 88,
+    "triangles": 66492,
+    "p95": 16.90000000000873,
+    "inputs": [
+      "KeyW"
+    ]
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "name": "play-express-coast",
+  "first": "expressway",
+  "second": "coast",
+  "seed": 2,
+  "requestedPeople": [
+    "Maya",
+    "Sofia",
+    "Noah"
+  ],
+  "spend": "none",
+  "wallSeconds": 146.811,
+  "events": [
+    "choices {\"first\":null,\"second\":null}",
+    "zone opening at 311",
+    "aboard Maya",
+    "choices {\"first\":\"expressway\",\"second\":null}",
+    "aboard Maya,Sofia",
+    "choices {\"first\":\"expressway\",\"second\":\"coast\"}",
+    "zone gate at 2361",
+    "aboard Maya,Sofia,Noah",
+    "zone turbo at 2861",
+    "choices {\"first\":\"expressway\",\"second\":\"coast\",\"service\":true}"
+  ],
+  "errors": [],
+  "state": {
+    "phase": "results",
+    "seconds": 37.31666666663186,
+    "hp": 100,
+    "route": "bypass",
+    "mode": "full",
+    "seed": 2,
+    "choices": {
+      "first": "expressway",
+      "second": "coast",
+      "service": true
+    },
+    "zone": null,
+    "gate": "bypass",
+    "passengers": [
+      "Maya",
+      "Sofia",
+      "Noah"
+    ],
+    "parts": {
+      "doors": true,
+      "struts": true,
+      "battery": true,
+      "turbo": true
+    },
+    "record": {
+      "score": 34037,
+      "people": 3,
+      "intact": 4,
+      "seconds": 37.31666666663186,
+      "seed": 2,
+      "route": "expressway / coast / service lane"
+    },
+    "resources": {
+      "used": [
+        0
+      ],
+      "wetGrip": 0.8
+    },
+    "turboTime": 0,
+    "distance": 0,
+    "doors": true,
+    "struts": true,
+    "progress": 3400.151123046875,
+    "position": {
+      "x": 0.3802706003189087,
+      "y": 0.021975159645080566,
+      "z": -3400.151123046875
+    },
+    "speed": 26.57067193073646,
+    "steering": 7.56107487096403e-37,
+    "yaw": 0.03238640944399279,
+    "grounded": 4,
+    "bodies": 292,
+    "colliders": 318,
+    "objects": 79,
+    "model": "VX8 • supplied GLB",
+    "dimensions": [
+      1.899999976158142,
+      1.4500000476837158,
+      4.5
+    ],
+    "drawCalls": 88,
+    "triangles": 66492,
+    "p95": 16.90000000000873,
+    "inputs": [
+      "KeyW"
+    ]
+  }
+}

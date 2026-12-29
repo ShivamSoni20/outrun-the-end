@@ -1,0 +1,93 @@
+{
+  "name": "play-express-tunnel",
+  "first": "expressway",
+  "second": "tunnel",
+  "seed": 0,
+  "requestedPeople": [
+    "Maya",
+    "Sofia",
+    "Elias"
+  ],
+  "spend": "all",
+  "wallSeconds": 139.907,
+  "events": [
+    "choices {\"first\":null,\"second\":null}",
+    "zone opening at 311",
+    "aboard Maya",
+    "choices {\"first\":\"expressway\",\"second\":null}",
+    "aboard Maya,Sofia",
+    "choices {\"first\":\"expressway\",\"second\":\"tunnel\"}",
+    "aboard Maya,Sofia,Elias",
+    "zone turbo at 2861"
+  ],
+  "errors": [],
+  "state": {
+    "phase": "results",
+    "seconds": 43.23333333329768,
+    "hp": 100,
+    "route": "rails",
+    "mode": "full",
+    "seed": 0,
+    "choices": {
+      "first": "expressway",
+      "second": "tunnel"
+    },
+    "zone": null,
+    "gate": "open",
+    "passengers": [
+      "Maya",
+      "Sofia",
+      "Elias"
+    ],
+    "parts": {
+      "doors": false,
+      "struts": true,
+      "battery": true,
+      "turbo": false
+    },
+    "record": {
+      "score": 32043,
+      "people": 3,
+      "intact": 2,
+      "seconds": 43.23333333329768,
+      "seed": 0,
+      "route": "expressway / tunnel"
+    },
+    "resources": {
+      "used": [
+        0,
+        1
+      ],
+      "wetGrip": 0.8
+    },
+    "turboTime": 0,
+    "distance": 0,
+    "doors": false,
+    "struts": true,
+    "progress": 3400.04150390625,
+    "position": {
+      "x": 0.3067675828933716,
+      "y": 0.021975159645080566,
+      "z": -3400.04150390625
+    },
+    "speed": 26.574890625267205,
+    "steering": 1.8399319363354849e-13,
+    "yaw": 0.032458068235298974,
+    "grounded": 4,
+    "bodies": 294,
+    "colliders": 320,
+    "objects": 79,
+    "model": "VX8 • supplied GLB",
+    "dimensions": [
+      1.899999976158142,
+      1.4500000476837158,
+      4.5
+    ],
+    "drawCalls": 73,
+    "triangles": 62092,
+    "p95": 16.89999999999418,
+    "inputs": [
+      "KeyW"
+    ]
+  }
+}

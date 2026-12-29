@@ -3,4 +3,11 @@
 @media(pointer:coarse){#touch{display:flex;position:absolute;bottom:max(15px,env(safe-area-inset-bottom));left:15px;right:15px;justify-content:space-between;pointer-events:none}#touch>div{display:flex;gap:8px}#touch button{pointer-events:auto;min-width:58px;min-height:58px;background:#132d3cb8}#touch .touch-tools button{font-size:8px;min-width:48px;padding:8px}.parts{bottom:85px}.telemetry{bottom:110px}}
 @media(max-height:600px){header{padding:16px 22px}.chapter{display:none}.overlay{top:19vh;left:5vw;max-width:520px}h1{font-size:34px;margin:14px 0;letter-spacing:-1px}.intro{font-size:13px;margin:10px 0}.primary{min-height:48px;padding:13px 20px}.hint{margin:6px 0}details{margin-top:9px}.asset{font-size:8px;margin:4px 0}.countdown{top:18px}.countdown strong{font-size:32px}.route-cue{left:22px;top:30%;max-width:200px}.route-cue strong{font-size:15px}.route-cue small{font-size:9px}.telemetry{right:22px;bottom:100px;width:130px}.telemetry>strong{font-size:42px}.parts{left:22px;gap:12px;font-size:8px;bottom:82px}#choice{bottom:85px;padding:10px;max-width:480px}.options{margin-top:8px}.options button{padding:8px}.options strong{font-size:9px}.options small{font-size:8px}#choice p{font-size:9px}.eyebrow{font-size:8px}footer{bottom:10px;left:22px;right:22px;font-size:7px}.modal{padding:22px}.modal h2{font-size:26px;margin:16px 0}.modal p{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+.seats{position:absolute;right:40px;top:92px;color:#f3d27b;letter-spacing:3px;font-size:12px;text-shadow:0 2px 5px #182632}
+.context{position:absolute;left:50%;bottom:115px;transform:translateX(-50%);padding:12px 16px;background:#132b35ef;border-top:2px solid #e6c36e;text-align:center;z-index:2}
+.context strong,.context meter{display:block;margin:0 0 8px}.context button{min-height:48px}
+#result-people,#records-list{white-space:pre-line}#result-score{color:#f3c75d;font-size:20px}
+.spent{color:#fba77f!important;border-color:#e0794d!important}
+#boost-display.spent meter{display:none}.critical{color:#ff916c}
+@media(max-height:600px){.seats{top:52px;right:22px;font-size:9px}.context{bottom:80px;padding:7px 10px;font-size:10px}.context button{min-height:40px;padding:8px}}
 
