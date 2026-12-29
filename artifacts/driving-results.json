@@ -1,0 +1,123 @@
+[
+  {
+    "requested": "rails",
+    "fixtureAbsent": true,
+    "wallSeconds": 19.498,
+    "recoveries": 0,
+    "peakY": 2.5748112201690674,
+    "errors": [],
+    "state": {
+      "phase": "results",
+      "seconds": 161.61666666665306,
+      "hp": 100,
+      "route": "rails",
+      "doors": false,
+      "struts": true,
+      "progress": 620.5065307617188,
+      "position": {
+        "x": 43.95903015136719,
+        "y": 0.03142344951629639,
+        "z": -620.5065307617188
+      },
+      "speed": 39.97051236325539,
+      "yaw": 0.02654646842502293,
+      "grounded": 4,
+      "bodies": 292,
+      "colliders": 296,
+      "objects": 31,
+      "model": "VX8 • supplied GLB",
+      "dimensions": [
+        1.899999976158142,
+        1.4500000476837158,
+        4.5
+      ],
+      "drawCalls": 78,
+      "triangles": 71796,
+      "p95": 16.80000000000291,
+      "inputs": [
+        "KeyW"
+      ]
+    }
+  },
+  {
+    "requested": "jump",
+    "fixtureAbsent": true,
+    "wallSeconds": 19.903,
+    "recoveries": 0,
+    "peakY": 5.217339992523193,
+    "errors": [],
+    "state": {
+      "phase": "results",
+      "seconds": 161.19999999998606,
+      "hp": 100,
+      "route": "jump",
+      "doors": true,
+      "struts": false,
+      "progress": 620.621826171875,
+      "position": {
+        "x": 43.84221649169922,
+        "y": 0.0309639573097229,
+        "z": -620.621826171875
+      },
+      "speed": 39.3602883133972,
+      "yaw": -0.001967007300538329,
+      "grounded": 4,
+      "bodies": 290,
+      "colliders": 294,
+      "objects": 31,
+      "model": "VX8 • supplied GLB",
+      "dimensions": [
+        1.899999976158142,
+        1.4500000476837158,
+        4.5
+      ],
+      "drawCalls": 86,
+      "triangles": 72756,
+      "p95": 16.899999999999864,
+      "inputs": [
+        "KeyW"
+      ]
+    }
+  },
+  {
+    "requested": "bypass",
+    "fixtureAbsent": true,
+    "wallSeconds": 19.709,
+    "recoveries": 0,
+    "peakY": 2.5608692169189453,
+    "errors": [],
+    "state": {
+      "phase": "results",
+      "seconds": 161.38333333331954,
+      "hp": 99.89551861718928,
+      "route": "bypass",
+      "doors": true,
+      "struts": true,
+      "progress": 620.4992065429688,
+      "position": {
+        "x": 43.870479583740234,
+        "y": 0.0315479040145874,
+        "z": -620.4992065429688
+      },
+      "speed": 39.97327646951079,
+      "yaw": 0.037821269983762965,
+      "grounded": 4,
+      "bodies": 290,
+      "colliders": 294,
+      "objects": 31,
+      "model": "VX8 • supplied GLB",
+      "dimensions": [
+        1.899999976158142,
+        1.4500000476837158,
+        4.5
+      ],
+      "drawCalls": 90,
+      "triangles": 75116,
+      "p95": 16.899999999999636,
+      "inputs": [
+        "KeyW",
+        "KeyD"
+      ]
+    }
+  }
+]
