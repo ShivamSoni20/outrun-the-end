@@ -2,46 +2,148 @@ import * as T from 'three';
 import R from '@dimforge/rapier3d-compat';
 import {box} from '../vehicle/model';
 import {roadX,roadY,routeX,heading} from '../core/rules';
+import {SurfaceLibrary,roadUV,facadeTexture} from '../rendering/materials';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+
 export class World {
- scene=new T.Scene(); physics:R.World; rails=new T.Group(); railBodies:R.RigidBody[]=[]; debris=new T.Group(); beacon=new T.Group();
- constructor(){this.physics=new R.World({x:0,y:-9.81,z:0});this.scene.background=new T.Color(0x536d80);this.scene.fog=new T.FogExp2(0x788997,0.0015);
-const sky=new T.Mesh(new T.SphereGeometry(1200,32,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{storm:{value:0}},vertexShader:'varying vec3 direction; void main(){ direction=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',fragmentShader:'uniform float storm; varying vec3 direction; void main(){vec3 d=normalize(direction);float h=max(d.y,0.0);vec3 sky=mix(vec3(0.76,0.67,0.51),vec3(0.12,0.22,0.32),smoothstep(0.0,0.6,h));float cloud=sin(d.x*22.0+d.z*9.0)*sin(d.z*31.0-d.y*40.0);float bank=smoothstep(0.02,0.15,h)*(1.0-smoothstep(0.2,0.38,h));sky=mix(sky,vec3(0.23,0.31,0.38),bank*(0.65+cloud*0.2));float sun=pow(max(dot(d,normalize(vec3(-0.8,0.21,-0.6))),0.0),600.0);sky+=vec3(1.0,0.65,0.22)*sun;sky=mix(sky,vec3(0.10,0.16,0.23)*(0.85+cloud*0.15),storm*0.78);gl_FragColor=vec4(sky,1.0);}' }));sky.name='Atmosphere';sky.position.z=-300;this.scene.add(sky);
- const road=new T.MeshStandardMaterial({color:0x303e46,roughness:0.38,metalness:0.15});const concrete=new T.MeshStandardMaterial({color:0x79898c,roughness:0.88});const pale=new T.MeshStandardMaterial({color:0xe4d6aa,roughness:0.7});const dark=new T.MeshStandardMaterial({color:0x253741});const gold=new T.MeshStandardMaterial({color:0xffbe39,emissive:0xd07c15,emissiveIntensity:0.2});
- this.road(0,370,false,12,road);this.road(378,660,false,12,road);this.road(320,450,true,8,road);
- for(let s=0;s<650;s+=4){const x=roadX(s),y=roadY(s);if(s<370||s>=378){for(const side of [-1,1]){const m=box(this.scene,'Edge',[0.13,0.018,4],[x+side*5.35,y+0.015,-s],pale);m.rotation.y=heading(s);if(!(s>315&&s<455&&side===1)){const rail=box(this.scene,'Coastal barrier',[0.25,0.8,4.1],[x+side*6.1,y+0.4,-s],concrete);rail.rotation.y=heading(s);this.fixedBox([0.125,0.4,2.05],rail.position,rail.rotation.y);}}if(s%12===0){const stripe=box(this.scene,'Lane marking',[0.13,0.02,3],[x,y+0.02,-s],pale);stripe.rotation.y=heading(s);}}
- if(s>320&&s<450){const bx=routeX(s,true);for(const side of [-1,1]){const m=box(this.scene,'Bypass edge',[0.17,0.025,4.1],[bx+side*3.5,y+0.025,-s],gold);m.rotation.y=heading(s,true);}}
- }
- // An actual enclosed departure garage, opening toward the coast.
- box(this.scene,'Garage ceiling',[17,0.6,38],[0,5,-3],concrete);box(this.scene,'Garage wall',[0.8,5,38],[-8,2.5,-3],concrete);box(this.scene,'Garage wall',[0.8,5,38],[8,2.5,-3],concrete);box(this.scene,'Garage rear',[17,5,0.6],[0,2.5,16],dark);this.road(-18,0,false,16,road);
- for(let s=-10;s<20;s+=8){box(this.scene,'Strip light',[0.12,0.05,4],[-5,4.6,-s],new T.MeshStandardMaterial({color:0xa3e2ed,emissive:0xa3e2ed,emissiveIntensity:2}));box(this.scene,'Strip light',[0.12,0.05,4],[5,4.6,-s],gold);const l=new T.PointLight(0xa6dcea,12,15);l.position.set(0,3.5,-s);this.scene.add(l);}
- const sea=new T.Mesh(new T.PlaneGeometry(9000,9000,1,1),new T.MeshStandardMaterial({color:0x426977,metalness:0.5,roughness:0.27}));sea.rotation.x=-Math.PI/2;sea.position.set(-500,-5,-300);this.scene.add(sea);
- // Deterministic, varied skyline. Instanced structures share geometry and materials.
- const facade=document.createElement('canvas');facade.width=128;facade.height=256;const fc=facade.getContext('2d')!;fc.fillStyle='#a8aba4';fc.fillRect(0,0,128,256);for(let y=4;y<256;y+=16)for(let x=5;x<128;x+=20){fc.fillStyle=(x+y)%3===0?'#8b8e7c':'#344753';fc.fillRect(x,y,12,10);fc.fillStyle='#c0beb0';fc.fillRect(x,y+10,14,2);}const facadeTexture=new T.CanvasTexture(facade);facadeTexture.colorSpace=T.SRGBColorSpace;
- const mats=[0x71838d,0x9b9b8e,0x617685].map(color=>new T.MeshStandardMaterial({color,map:facadeTexture,roughness:0.8}));const rng=(i:number)=>{const v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v);};
- for(let k=0;k<3;k++){const inst=new T.InstancedMesh(new T.BoxGeometry(1,1,1),mats[k],65);const dummy=new T.Object3D();for(let i=0;i<65;i++){const n=i+k*65;const s=35+rng(n+4)*780;const h=10+rng(n+9)*65;dummy.position.set(routeX(s,true)+27+rng(n+2)*150,h/2-2,-s);dummy.scale.set(8+rng(n+6)*13,h,9+rng(n+7)*15);dummy.updateMatrix();inst.setMatrixAt(i,dummy.matrix);}inst.castShadow=true;inst.receiveShadow=true;this.scene.add(inst);}
- for(let s=280;s<470;s+=18){for(const bypass of [false,true])box(this.scene,'Overpass pier',[1.3,8,2],[routeX(s,bypass),roadY(s)-4,-s],concrete);}
- for(let s=35;s<620;s+=32){const x=roadX(s);box(this.scene,'Lamp post',[0.16,7,0.16],[x-6.8,3.5+roadY(s),-s],dark);box(this.scene,'Lamp arm',[2,0.12,0.12],[x-5.9,7+roadY(s),-s],dark);box(this.scene,'Luminaire',[1,0.08,0.3],[x-5.4,6.9+roadY(s),-s],gold);}
- this.sign('PORT AZURE  /  EVACUATION →',25,4.3,0);this.sign('FERRY TERMINAL   600 m',65,5.2);this.sign('BROKEN OVERPASS  100 m',225,5.4);this.sign('Q  DOOR RAILS    •    E  JUMP',290,5.4);this.sign('BYPASS  ↗  +6 SEC',335,4.3,12);this.sign('CENTRAL INTERSECTION',620,5.5);
- // Distant ferry and its tall amber evacuation beacon.
- box(this.beacon,'Hull',[30,5,90],[-130,0,-690],dark,1);box(this.beacon,'Deck',[25,9,45],[-130,6,-690],pale,0.6);box(this.beacon,'Bridge',[23,5,14],[-130,12,-710],pale,0.5);box(this.beacon,'Beacon',[0.8,75,0.8],[-130,45,-690],new T.MeshBasicMaterial({color:0xffd687}));this.scene.add(this.beacon);
- const sun=new T.DirectionalLight(0xffd39a,3.6);sun.position.set(-60,90,-120);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-45;sun.shadow.camera.right=45;sun.shadow.camera.top=45;sun.shadow.camera.bottom=-45;sun.shadow.camera.far=240;sun.shadow.normalBias=0.04;this.scene.add(sun,sun.target);this.sun=sun;this.scene.add(new T.HemisphereLight(0xb8d5ef,0x273642,0.95));
- this.scene.add(this.rails,this.debris);for(let i=0;i<5;i++){box(this.debris,'Facade panel',[1.4,0.2,2.2],[roadX(110)+3.5,13+i*2,-105-i*3],concrete);}
- const batches=new Map<T.Material,T.Mesh[]>();for(const child of this.scene.children){if(child instanceof T.Mesh&&!(child instanceof T.InstancedMesh)&&!Array.isArray(child.material)){const group=batches.get(child.material)??[];group.push(child);batches.set(child.material,group);}}
- for(const [material,meshes] of batches){if(meshes.length<2)continue;const geometries=meshes.map(mesh=>{mesh.updateMatrix();const geometry=mesh.geometry.clone().applyMatrix4(mesh.matrix);if(geometry.index)return geometry.toNonIndexed();return geometry;});const merged=mergeGeometries(geometries);if(merged){const mesh=new T.Mesh(merged,material);mesh.castShadow=true;mesh.receiveShadow=true;this.scene.add(mesh);for(const original of meshes){this.scene.remove(original);original.geometry.dispose();}}for(const geometry of geometries)geometry.dispose();}
- }
+ scene=new T.Scene();physics:R.World;surfaces=new SurfaceLibrary();
+ rails=new T.Group();railBodies:R.RigidBody[]=[];debris=new T.Group();beacon=new T.Group();
  sun:T.DirectionalLight;
- fixedBox(half:number[],pos:T.Vector3,yaw=0){const body=this.physics.createRigidBody(R.RigidBodyDesc.fixed().setTranslation(pos.x,pos.y,pos.z).setRotation(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),yaw)));this.physics.createCollider(R.ColliderDesc.cuboid(...half as [number,number,number]).setFriction(0.8),body);return body;}
- road(start:number,end:number,bypass:boolean,width:number,mat:T.Material){const vertices:number[]=[],indices:number[]=[];const steps=Math.ceil((end-start)/2);for(let i=0;i<=steps;i++){const s=start+(end-start)*i/steps;vertices.push(routeX(s,bypass)-width/2,roadY(s),-s,routeX(s,bypass)+width/2,roadY(s),-s);if(i<steps){const n=i*2;indices.push(n,n+1,n+2,n+1,n+3,n+2);}}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.computeVertexNormals();const mesh=new T.Mesh(g,mat);mesh.receiveShadow=true;this.scene.add(mesh);this.physics.createCollider(R.ColliderDesc.trimesh(new Float32Array(vertices),new Uint32Array(indices)).setFriction(0.7));}
- sign(text:string,s:number,y:number,offset=0){const c=document.createElement('canvas');c.width=1024;c.height=128;const ctx=c.getContext('2d')!;ctx.fillStyle='#152d38';ctx.fillRect(0,0,1024,128);ctx.strokeStyle='#f4c55e';ctx.lineWidth=5;ctx.strokeRect(6,6,1012,116);ctx.fillStyle='#f7eccc';ctx.font='bold 40px sans-serif';ctx.textAlign='center';ctx.fillText(text,512,80);const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;box(this.scene,'Sign',[10,1.25,0.12],[roadX(s)+offset,y+roadY(s),-s],new T.MeshStandardMaterial({map:texture,roughness:0.8}));}
- deployRails(){if(this.railBodies.length)return;const s=374,y=roadY(s);for(const side of [-1,1]){const rail=box(this.rails,'Deployed door rail',[0.7,0.14,10],[roadX(s)+side*0.94,y-0.07,-s],new T.MeshStandardMaterial({color:0xf3be36,metalness:0.8,roughness:0.3}));rail.rotation.y=heading(s);this.railBodies.push(this.fixedBox([0.35,0.07,5],rail.position,rail.rotation.y));}}
- reset(){for(const b of this.railBodies)this.physics.removeRigidBody(b);this.railBodies=[];for(const child of [...this.rails.children]){this.rails.remove(child);if(child instanceof T.Mesh){child.geometry.dispose();(child.material as T.Material).dispose();}}this.debris.children.forEach((p,i)=>{p.position.y=13+i*2;p.rotation.set(0,0,0);});}
- update(s:number,dt:number){if(s>55)for(const p of this.debris.children){p.position.y=Math.max(0.15,p.position.y-dt*7);p.rotation.z=p.position.y>0.2?p.rotation.z+dt*0.4:p.rotation.z;}this.sun.position.set(roadX(s)-60,90,-s-60);this.sun.target.position.set(roadX(s),0,-s);const sky=this.scene.getObjectByName('Atmosphere');if(sky){sky.position.x=roadX(s);sky.position.z=-s;((sky as T.Mesh).material as T.ShaderMaterial).uniforms.storm.value=T.MathUtils.smoothstep(s,2700,3350);}}
+ constructor(){
+  this.physics=new R.World({x:0,y:-9.81,z:0});
+  this.scene.background=new T.Color(0x8296a4);this.scene.fog=new T.FogExp2(0x9aaab1,.0015);
+  const road=this.surfaces.asphalt,concrete=this.surfaces.concrete;
+  const pale=new T.MeshStandardMaterial({color:0xd6c6a0,roughness:.72});
+  const dark=new T.MeshStandardMaterial({color:0x26343e,roughness:.72,metalness:.25});
+  const gold=new T.MeshStandardMaterial({color:0xeab657,emissive:0x9a4d12,emissiveIntensity:.25});
+  this.road(0,370,false,12,road);this.road(378,660,false,12,road);
+  this.road(320,450,true,8,road);this.road(-18,0,false,16,road);
+  for(let s=0;s<650;s+=4){
+   const x=roadX(s),y=roadY(s);
+   if(s<370||s>=378){
+    for(const side of [-1,1]){
+     const edge=box(this.scene,'Edge',[.13,.018,4],[x+side*5.35,y+.015,-s],pale);edge.rotation.y=heading(s);
+     if(!(s>315&&s<455&&side===1)){
+      const rail=box(this.scene,'Coastal barrier',[.25,.8,4.1],[x+side*6.1,y+.4,-s],concrete);
+      rail.rotation.y=heading(s);this.fixedBox([.125,.4,2.05],rail.position,rail.rotation.y);
+     }
+    }
+    if(s%12===0){const stripe=box(this.scene,'Lane marking',[.13,.02,3],[x,y+.02,-s],pale);stripe.rotation.y=heading(s);}
+   }
+   if(s>320&&s<450)for(const side of [-1,1]){
+    const m=box(this.scene,'Bypass edge',[.17,.025,4.1],[routeX(s,true)+side*3.5,y+.025,-s],gold);m.rotation.y=heading(s,true);
+   }
+  }
+  // Garage architecture and fixtures share materials and are merged below.
+  box(this.scene,'Garage ceiling',[17,.6,38],[0,5,-3],concrete);
+  box(this.scene,'Garage wall',[.8,5,38],[-8,2.5,-3],concrete);
+  box(this.scene,'Garage wall',[.8,5,38],[8,2.5,-3],concrete);
+  box(this.scene,'Garage rear',[17,5,.6],[0,2.5,16],dark);
+  const cool=new T.MeshStandardMaterial({color:0xc2e5ef,emissive:0x8cc6df,emissiveIntensity:2});
+  for(let s=-12;s<21;s+=6){
+   box(this.scene,'Ceiling beam',[16,.3,.38],[0,4.65,-s],dark);
+   for(const side of [-1,1]){
+    box(this.scene,'Strip light',[.16,.05,3.6],[side*5,4.43,-s],cool);
+    box(this.scene,'Wall safety stripe',[.04,.17,5.7],[side*7.58,1.1,-s],gold);
+    box(this.scene,'Floor safety stripe',[.14,.018,5.8],[side*5.6,.025,-s],gold);
+    box(this.scene,'Wall rib',[.25,4.6,.38],[side*7.5,2.3,-s],dark);
+   }
+  }
+  for(const side of [-1,1]){
+   box(this.scene,'Tool cabinet',[.7,1.25,2.3],[side*6.9,.63,5],dark,.08);
+   for(let j=0;j<4;j++)box(this.scene,'Cabinet handle',[.08,.035,1.6],[side*6.52,.3+j*.25,5],pale);
+  }
+  const garageLight=new T.PointLight(0xb8def0,32,18);garageLight.position.set(0,3.6,-4);this.scene.add(garageLight);
+  for(let s=280;s<470;s+=18)for(const bypass of [false,true])
+   box(this.scene,'Overpass pier',[1.3,8,2],[routeX(s,bypass),roadY(s)-4,-s],concrete);
+  for(let s=35;s<620;s+=32){
+   const x=roadX(s),y=roadY(s);
+   box(this.scene,'Lamp post',[.16,7,.16],[x-6.8,3.5+y,-s],dark);
+   box(this.scene,'Lamp arm',[2,.12,.12],[x-5.9,7+y,-s],dark);
+   box(this.scene,'Luminaire',[1,.08,.3],[x-5.4,6.9+y,-s],gold);
+  }
+  this.sign('PORT AZURE  /  EVACUATION →',25,4.3,0);
+  this.sign('FERRY TERMINAL  3.4 km',65,5.2);
+  this.sign('BROKEN OVERPASS  100 m',225,5.4);
+  this.sign('Q  DOOR RAILS    •    E  JUMP',290,5.4);
+  this.sign('BYPASS  ↗',335,4.3,12);this.sign('CENTRAL INTERSECTION',620,5.5);
+  const sun=new T.DirectionalLight(0xffd39a,3.6);sun.position.set(-60,90,-120);sun.castShadow=true;
+  sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-40;sun.shadow.camera.right=40;
+  sun.shadow.camera.top=40;sun.shadow.camera.bottom=-40;sun.shadow.camera.far=230;
+  sun.shadow.normalBias=.06;sun.shadow.bias=-.00025;sun.shadow.radius=2.5;
+  this.scene.add(sun,sun.target);this.sun=sun;
+  this.scene.add(new T.HemisphereLight(0xb8d5ef,0x273642,.95));
+  this.scene.add(this.rails,this.debris);
+  const facade=new T.MeshStandardMaterial({map:facadeTexture(1),roughness:.65});
+  for(let i=0;i<5;i++)box(this.debris,'Facade panel',[2.1,2.2,.28],
+   [roadX(110)+12+i%2,13+i*1.9,-110+(i-2)*1.5],facade);
+  this.mergeStatic();
+ }
+ private mergeStatic(){
+  const batches=new Map<T.Material,T.Mesh[]>();
+  for(const child of this.scene.children)if(child instanceof T.Mesh&&!(child instanceof T.InstancedMesh)&&!Array.isArray(child.material)){
+   const group=batches.get(child.material)??[];group.push(child);batches.set(child.material,group);
+  }
+  for(const [mat,meshes] of batches){
+   if(meshes.length<2)continue;
+   const parts=meshes.map(m=>{m.updateMatrix();const g=m.geometry.clone().applyMatrix4(m.matrix);return g.index?g.toNonIndexed():g;});
+   const combined=mergeGeometries(parts);
+   if(combined){const mesh=new T.Mesh(combined,mat);mesh.castShadow=true;mesh.receiveShadow=true;this.scene.add(mesh);
+    for(const m of meshes){this.scene.remove(m);m.geometry.dispose();}}
+   parts.forEach(g=>g.dispose());
+  }
+ }
+ fixedBox(half:number[],pos:T.Vector3,yaw=0){
+  const b=this.physics.createRigidBody(R.RigidBodyDesc.fixed().setTranslation(pos.x,pos.y,pos.z)
+   .setRotation(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),yaw)));
+  this.physics.createCollider(R.ColliderDesc.cuboid(...half as [number,number,number]).setFriction(.8),b);return b;
+ }
+ road(start:number,end:number,bypass:boolean,width:number,mat:T.Material){
+  const v:number[]=[],idx:number[]=[],steps=Math.ceil((end-start)/2);
+  for(let i=0;i<=steps;i++){
+   const s=start+(end-start)*i/steps,x=routeX(s,bypass),y=roadY(s);
+   v.push(x-width/2,y,-s,x+width/2,y,-s);
+   if(i<steps){const n=i*2;idx.push(n,n+1,n+2,n+1,n+3,n+2);}
+  }
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(idx);g.computeVertexNormals();roadUV(g);
+  const mesh=new T.Mesh(g,mat);mesh.receiveShadow=true;this.scene.add(mesh);
+  this.physics.createCollider(R.ColliderDesc.trimesh(new Float32Array(v),new Uint32Array(idx)).setFriction(.7));
+ }
+ sign(text:string,s:number,y:number,offset=0){
+  const c=document.createElement('canvas');c.width=1024;c.height=128;const ctx=c.getContext('2d')!;
+  ctx.fillStyle='#152d38';ctx.fillRect(0,0,1024,128);ctx.strokeStyle='#f4c55e';ctx.lineWidth=5;ctx.strokeRect(6,6,1012,116);
+  ctx.fillStyle='#f7eccc';ctx.font='bold 40px sans-serif';ctx.textAlign='center';ctx.fillText(text,512,80);
+  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;
+  box(this.scene,'Sign',[10,1.25,.12],[roadX(s)+offset,y+roadY(s),-s],new T.MeshStandardMaterial({map:tex,roughness:.8}));
+ }
+ deployRails(){
+  if(this.railBodies.length)return;const s=374,y=roadY(s);
+  for(const side of [-1,1]){
+   const rail=box(this.rails,'Deployed door rail',[.7,.14,10],[roadX(s)+side*.94,y-.07,-s],
+    new T.MeshStandardMaterial({color:0xf3be36,metalness:.8,roughness:.3}));
+   rail.rotation.y=heading(s);this.railBodies.push(this.fixedBox([.35,.07,5],rail.position,rail.rotation.y));
+  }
+ }
+ reset(){
+  for(const b of this.railBodies)this.physics.removeRigidBody(b);this.railBodies=[];
+  for(const child of [...this.rails.children]){this.rails.remove(child);if(child instanceof T.Mesh){child.geometry.dispose();(child.material as T.Material).dispose();}}
+  this.updateDebris(5);
+ }
+ private updateDebris(s:number){
+  this.debris.children.forEach((p,i)=>{
+   const t=T.MathUtils.clamp((s-45-i*2)/55,0,1);
+   p.position.set(roadX(110)+12+i%2-10*t,Math.max(.16,13+i*1.9-24*t*t),-110+(i-2)*1.5+t*(i%2?2:-2));
+   p.rotation.set(t*Math.PI/2,0,t*(i%2?1:-1)*.45);
+  });
+ }
+ update(s:number,dt:number){
+  this.updateDebris(s);
+  this.sun.position.set(roadX(s)-60,90,-s-60);this.sun.target.position.set(roadX(s),0,-s);
+ }
  dispose(){
-  const geometries=new Set<T.BufferGeometry>(),materials=new Set<T.Material>(),textures=new Set<T.Texture>();
-  this.scene.traverse(o=>{if(o instanceof T.Mesh||o instanceof T.LineSegments){geometries.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])materials.add(m);}});
-  for(const m of materials){for(const value of Object.values(m))if(value instanceof T.Texture)textures.add(value);m.dispose();}
-  for(const g of geometries)g.dispose();for(const t of textures)t.dispose();
-  this.sun.shadow.map?.dispose();this.physics.free();
+  const gs=new Set<T.BufferGeometry>(),ms=new Set<T.Material>(),ts=new Set<T.Texture>();
+  this.scene.traverse(o=>{if(o instanceof T.Mesh||o instanceof T.LineSegments){gs.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])ms.add(m);}});
+  for(const m of ms){for(const v of Object.values(m))if(v instanceof T.Texture)ts.add(v);m.dispose();}
+  gs.forEach(g=>g.dispose());ts.forEach(t=>t.dispose());this.sun.shadow.map?.dispose();this.physics.free();
  }
 }

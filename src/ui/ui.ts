@@ -5,11 +5,14 @@ import {districts,routeName} from '../world/routes';
 export function mount(){document.querySelector('#app')!.innerHTML=`
  <canvas id="game" aria-label="Port Azure driving game"></canvas>
  <div id="loading" class="overlay"><div class="eyebrow">PORT AZURE / SYSTEMS CHECK</div><h1>Preparing your escape.</h1><p id="load-status" role="status">Initializing physics and vehicle…</p></div>
- <header><a class="wordmark" href="#" aria-label="Outrun the end">OUTRUN<span>THE END</span></a><div class="chapter">PORT AZURE <span>EVACUATION ROUTE</span></div><div class="top-actions"><button id="mute" aria-label="Mute sound">SOUND ON</button><button id="pause" aria-label="Pause game">Ⅱ</button></div></header>
- <section id="garage" class="overlay hidden"><div class="eyebrow"><i></i> LAST EVACUATION · 18:42</div><h1>THE CITY IS FALLING.<br><em>KEEP MOVING.</em></h1><p class="intro">One car. Three seats.<br>Reach the ferry before <strong>0:00.</strong></p><button id="start" class="primary">START ENGINE <span>↗</span></button><p class="hint">180 seconds. The clock starts on your first throttle.</p>
+ <header><a class="wordmark" href="#" aria-label="Outrun the end">OUTRUN<span>THE END</span></a><div class="chapter">PORT AZURE <span>EVACUATION ROUTE</span></div><div class="top-actions"><button id="camera" aria-label="Change camera">CAM · CHASE</button><button id="mute" aria-label="Mute sound">SOUND ON</button><button id="pause" aria-label="Pause game">Ⅱ</button></div></header>
+ <section id="garage" class="overlay hidden"><div class="eyebrow"><i></i> PORT AZURE / 18:42</div><h1>OUTRUN<br><em>THE END</em></h1><p class="intro">One car. Three seats.<br>Reach the ferry before <strong>0:00.</strong></p><button id="start" class="primary">START ENGINE <span>↗</span></button><p class="hint">Start Escape · 180 seconds from first throttle</p>
  <button id="cycle-route">CHANGE PATTERN</button> <small id="seed"></small>
- <details><summary>CONTROLS & SETTINGS</summary><p>WASD / arrows — drive · Space — drift · Shift — boost<br>Q / E — contextual choices · F — hold to board<br>Hold R — recover (−3 s) · Esc — pause<br>Steer right at a fork to take the alternate route. Landscape recommended.</p><label><input id="reduced" type="checkbox"> Reduced motion</label><label> Quality <select id="quality"><option value="high">High</option><option value="low">Low</option></select></label></details>
- <details><summary>PERSONAL RECORDS</summary><p id="records-list">No successful crossings yet.</p></details><p class="asset" id="asset"></p></section>
+ <button id="garage-view">GARAGE VIEW</button>
+ <details><summary>CONTROLS & SETTINGS</summary><p>WASD / arrows — drive · Space — drift · Shift — boost<br>Q / E — contextual choices · F — hold to board<br>Hold R — recover (−3 s) · Esc — pause · C — camera<br>Steer right at a fork to take the alternate route. Landscape recommended.</p><div class="settings-grid"><label><input id="reduced" type="checkbox"> Reduced motion</label><label>Graphics <select id="quality"><option value="auto">Auto</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select></label><label>Volume <input id="volume" type="range" min="0" max="100" value="70"></label><label>Camera shake <input id="shake" type="range" min="0" max="100" value="50"></label></div></details>
+ <details><summary>PERSONAL RECORDS</summary><p id="records-list">No successful crossings yet.</p></details>
+ <details><summary>HOW TO PLAY</summary><p>Start the engine and accelerate to begin the ferry clock. Follow the road signs, steer into alternate routes at forks, and stop near survivors to hold F and board. Context choices spend vehicle parts. Hold R to recover at a time cost.</p></details>
+ <details><summary>CREDITS</summary><p>Port Azure, the vehicle finish, scenery, effects and synthesized audio are part of this project. The supplied VX-8 model is credited in the asset manifest.</p></details><p class="asset" id="asset"></p></section>
  <section id="hud" class="hidden"><div class="countdown"><span>FERRY DEPARTURE</span><strong id="time">03:00</strong><small id="distance"></small></div>
  <div class="seats" id="seats">○ ○ ○</div>
  <div class="route-cue"><span id="district">01 / EVACUATION ROUTE</span><strong id="cue"></strong><small id="caption" role="status"></small></div>
@@ -20,8 +23,9 @@ export function mount(){document.querySelector('#app')!.innerHTML=`
  <button data-key="KeyE"><kbd>E</kbd><strong id="choice-e"></strong><small id="choice-e-cost"></small></button></div><p id="choice-note"></p></section>
  <section id="rescue-prompt" class="context hidden"><strong id="rescue-text"></strong><button data-key="KeyF">HOLD F · BOARD</button><meter id="boarding" min="0" max="1.2" value="0"></meter></section>
  <section id="pause-panel" class="modal hidden"><div class="eyebrow">FERRY CLOCK STOPPED</div><h2>Escape paused.</h2><button id="resume" class="primary">RESUME DRIVE ↗</button><button class="retry">Restart opening</button></section>
- <section id="results" class="modal hidden" aria-live="polite"><div class="eyebrow">PORT AZURE / EVACUATION</div><h2 id="result-title"></h2><p id="result-detail"></p><p id="result-people"></p><p id="result-score"></p><button class="retry primary">RETRY OPENING ↗</button><button id="new-route">NEW ROUTE ↗</button></section>
+ <section id="results" class="modal hidden" aria-live="polite"><div class="eyebrow">PORT AZURE / EVACUATION</div><h2 id="result-title"></h2><p id="result-detail"></p><p id="result-people"></p><p id="result-score"></p><p id="result-best"></p><button class="retry primary">RETRY OPENING ↗</button><button id="new-route">NEW ROUTE ↗</button><button id="compare-car">COMPARE CLEAN VX-8</button></section>
  <div id="touch"><div><button data-key="KeyA" aria-label="Steer left">◀</button><button data-key="KeyD" aria-label="Steer right">▶</button></div><div class="touch-tools"><button data-key="KeyR">RECOVER</button><button data-key="Space">DRIFT</button><button data-key="ShiftLeft">BOOST</button></div><div><button data-key="KeyS">BRAKE</button><button data-key="KeyW">GAS ↑</button></div></div>
+ <div id="perf" class="hidden" aria-hidden="true"></div>
  <footer>AN ORIGINAL ESCAPE / PORT AZURE <span>WEBGL 2 · HEADPHONES RECOMMENDED</span></footer>`;}
 export const el=(id:string)=>document.getElementById(id)!;
 const toggle=(id:string,show:boolean)=>el(id).classList.toggle('hidden',!show);
@@ -35,6 +39,7 @@ export function updateUI(run:Run,speed:number){
  toggle('new-route',full);toggle('rescue-prompt',false);
  document.body.dataset.phase=run.phase;
  const t=Math.ceil(run.seconds);text('time',`${Math.floor(t/60).toString().padStart(2,'0')}:${(t%60).toString().padStart(2,'0')}`);
+ el('time').classList.toggle('urgent',t<=30);
  text('speed',Math.round(Math.abs(speed)*3.6).toString());text('hp',Math.ceil(run.hp)+'%');
  (el('hp-meter') as HTMLMeterElement).value=run.hp;(el('boost') as HTMLMeterElement).value=run.boost;
  text('distance',Math.ceil(run.distance)+' m TO '+(full?'FERRY':'CHECKPOINT'));
@@ -77,6 +82,9 @@ export function updateUI(run:Run,speed:number){
   text('result-detail',`VX-8 · ${condition(run.hp)} / ${Math.ceil(run.hp)}% HP / ${Math.floor(run.seconds)} s remaining / ${run.inventory.spent.length?run.inventory.spent.join(', ')+' spent':'All parts intact'}`);
   text('result-people',full?'Aboard: '+(run.passengers.aboard.join(', ')||'Driver only')+' · '+routeName(run.choices):'Opening checkpoint reached.');
   text('result-score',run.record?'Score '+run.record.score.toLocaleString()+' · Rating '+rating(run.passengers.aboard.length,run.inventory.intact):'');
+  let best=0;try{best=Math.max(0,...readRecords(localStorage).map(r=>r.score));}catch{}
+  text('result-best',`Distance ${Math.round(run.s)} m / Personal best ${best.toLocaleString()} pts`);
+  el('results').dataset.outcome=run.result==='Vehicle disabled'||run.result==='Ferry departed'?'failure':'success';
   const retry=document.querySelector('.retry.primary');if(retry)retry.textContent=full?'RETRY RUN ↗':'RETRY OPENING ↗';
  }
 }

@@ -1,0 +1,95 @@
+{
+  "name": "flooded-tunnel-0",
+  "first": "flooded",
+  "second": "tunnel",
+  "seed": 0,
+  "requestedPeople": [],
+  "spend": "none",
+  "wallSeconds": 136.091,
+  "events": [
+    "choices {\"first\":null,\"second\":null}",
+    "zone opening at 310",
+    "choices {\"first\":\"flooded\",\"second\":null}",
+    "choices {\"first\":\"flooded\",\"second\":\"tunnel\"}",
+    "zone gate at 2361",
+    "zone turbo at 2861"
+  ],
+  "errors": [],
+  "state": {
+    "phase": "results",
+    "seconds": 46.6499999999653,
+    "hp": 100,
+    "route": "bypass",
+    "mode": "full",
+    "seed": 0,
+    "choices": {
+      "first": "flooded",
+      "second": "tunnel"
+    },
+    "zone": null,
+    "gate": "bypass",
+    "passengers": [],
+    "boarding": {
+      "holding": null,
+      "elapsed": 0,
+      "lateral": -0.29455763206891983,
+      "s": 3400.275146484375,
+      "speed": 26.57067034431234
+    },
+    "parts": {
+      "doors": true,
+      "struts": true,
+      "battery": true,
+      "turbo": true
+    },
+    "record": {
+      "score": 4046,
+      "people": 0,
+      "intact": 4,
+      "seconds": 46.6499999999653,
+      "seed": 0,
+      "route": "flooded / tunnel"
+    },
+    "resources": {
+      "used": [
+        0
+      ],
+      "wetGrip": 0.8800000000000001
+    },
+    "turboTime": 0,
+    "distance": 0,
+    "doors": true,
+    "struts": true,
+    "progress": 3400.275146484375,
+    "position": {
+      "x": 0.31998205184936523,
+      "y": 0.02197510004043579,
+      "z": -3400.275146484375
+    },
+    "speed": 26.57067034431234,
+    "steering": 1.0660914360824234e-13,
+    "yaw": 0.03230532444210853,
+    "grounded": 4,
+    "bodies": 292,
+    "colliders": 318,
+    "objects": 104,
+    "model": "VX8 • supplied GLB",
+    "dimensions": [
+      1.899999976158142,
+      1.4500000476837158,
+      4.5
+    ],
+    "drawCalls": 105,
+    "triangles": 106603,
+    "geometries": 191,
+    "textures": 39,
+    "storm": 0.9927753487276152,
+    "quality": "low",
+    "camera": "chase",
+    "avgFrameMs": 16.666657382506397,
+    "p95": 16.799999237060547,
+    "inputs": [
+      "KeyW"
+    ]
+  }
+}

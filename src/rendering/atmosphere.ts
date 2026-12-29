@@ -1,0 +1,111 @@
+import * as T from 'three';
+import {Run} from '../core/rules';
+
+const noiseGLSL=`
+ float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
+ float fbm(vec2 p){return noise(p)*.57+noise(p*2.03+7.1)*.28+noise(p*4.11+19.3)*.15;}
+`;
+const finish=`#include <tonemapping_fragment>
+ #include <colorspace_fragment>`;
+export function weatherLevel(seconds:number,progress:number){
+ const elapsed=T.MathUtils.clamp((180-seconds)/180,0,1);
+ return T.MathUtils.smoothstep(Math.max(elapsed,progress/3400*.88),.12,.92);
+}
+export class Atmosphere {
+ readonly sky:T.Mesh<T.SphereGeometry,T.ShaderMaterial>;
+ readonly ocean:T.Mesh<T.PlaneGeometry,T.ShaderMaterial>;
+ private rain:T.LineSegments<T.BufferGeometry,T.ShaderMaterial>;
+ private lastThunder=-1;
+ private sunDirection=new T.Vector3(-.78,.25,-.57).normalize();
+ private skyMat:T.ShaderMaterial;
+ private waterMat:T.ShaderMaterial;
+ private rainMat:T.ShaderMaterial;
+ constructor(private scene:T.Scene,private sun:T.DirectionalLight){
+  this.skyMat=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{
+   time:{value:0},storm:{value:0},sunDir:{value:this.sunDirection}
+  },vertexShader:`varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`uniform float time;uniform float storm;uniform vec3 sunDir;varying vec3 dir;
+   ${noiseGLSL}
+   void main(){
+    vec3 d=normalize(dir);float h=max(d.y,0.);
+    vec3 col=mix(vec3(.82,.57,.33),vec3(.115,.25,.39),smoothstep(0.,.65,h));
+    col=mix(col,vec3(.14,.21,.29),storm*.75);
+    float sun=max(dot(d,sunDir),0.);
+    col+=vec3(1.,.72,.39)*(pow(sun,110.)*.28+pow(sun,1600.)*2.);
+    vec2 p=d.xz/(max(d.y,.015)+.19)*2.3;
+    float cloud=fbm(p+vec2(time*.012,0.));
+    float bank=smoothstep(.04,.16,h)*(1.-smoothstep(.5,.85,h));
+    float cover=smoothstep(.43-storm*.18,.74-storm*.08,cloud)*bank;
+    vec3 cloudCol=mix(vec3(.62,.61,.56),vec3(.12,.17,.23),storm*.86+cloud*.12);
+    col=mix(col,cloudCol,cover*.9);
+    gl_FragColor=vec4(col,1.);
+    ${finish}
+   }`});
+  this.sky=new T.Mesh(new T.SphereGeometry(1250,32,16),this.skyMat);
+  this.sky.name='Atmosphere';this.sky.frustumCulled=false;scene.add(this.sky);
+  this.waterMat=new T.ShaderMaterial({uniforms:{time:{value:0},storm:{value:0},sunDir:{value:this.sunDirection}},
+  vertexShader:`uniform float time;uniform float storm;varying vec3 world;
+   void main(){vec4 p=modelMatrix*vec4(position,1.);
+    p.y+=(sin(p.x*.032+time*.7)+sin(p.z*.047+p.x*.018-time*.5))*(.22+storm*.28);
+    world=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
+  fragmentShader:`uniform float time;uniform float storm;uniform vec3 sunDir;varying vec3 world;
+   void main(){
+    float a=world.x*.17+world.z*.08+time*.8;
+    float b=world.z*.31-world.x*.10-time*1.1;
+    float c=world.x*.72+world.z*.38+time*1.5;
+    vec3 n=normalize(vec3(cos(a)*.12+cos(c)*.045,1.,cos(b)*.15+sin(c)*.045));
+    vec3 v=normalize(cameraPosition-world);
+    float fres=pow(1.-max(dot(n,v),0.),4.);
+    float light=pow(max(dot(reflect(-sunDir,n),v),0.),100.);
+    vec3 col=mix(vec3(.018,.10,.13),vec3(.11,.22,.27),.45+sin(a)*.12);
+    col=mix(col,vec3(.38,.48,.54),fres*.8)+vec3(1.,.68,.34)*light*(1.-storm*.65);
+    float dist=length(cameraPosition-world);
+    col=mix(col,vec3(.34,.42,.46),smoothstep(350.,1600.,dist)*.88);
+    gl_FragColor=vec4(col,1.);
+    ${finish}
+   }`});
+  const geo=new T.PlaneGeometry(4200,4200,90,90);geo.rotateX(-Math.PI/2);
+  this.ocean=new T.Mesh(geo,this.waterMat);this.ocean.name='Coastal water';this.ocean.position.y=-5;scene.add(this.ocean);
+  const count=850,positions=new Float32Array(count*6),seeds=new Float32Array(count*2);
+  let n=812;const rand=()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296;};
+  for(let i=0;i<count;i++){const x=(rand()-.5)*42,y=rand()*18,z=(rand()-.5)*55;
+   positions.set([x,y,z,x,y,z],i*6);seeds.set([rand(),rand()],i*2);}
+  const rg=new T.BufferGeometry();rg.setAttribute('position',new T.BufferAttribute(positions,3));
+  const end=new Float32Array(count*2);for(let i=0;i<count;i++){end[i*2]=0;end[i*2+1]=1;}
+  rg.setAttribute('tip',new T.BufferAttribute(end,1));
+  this.rainMat=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{time:{value:0},strength:{value:0}},
+   vertexShader:`uniform float time;uniform float strength;attribute float tip;varying float alpha;
+    void main(){vec3 p=position;p.y=mod(p.y-time*(9.+strength*6.),18.);
+     p.x=mod(p.x+time*(2.+strength*5.)+21.,42.)-21.;
+     p+=vec3(-.18,.65,0.)*tip;alpha=strength*(.12+.13*tip);
+     gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
+   fragmentShader:`varying float alpha;void main(){gl_FragColor=vec4(.66,.78,.86,alpha);
+    ${finish}
+   }`});
+  this.rain=new T.LineSegments(rg,this.rainMat);this.rain.frustumCulled=false;scene.add(this.rain);
+ }
+ update(run:Run,position:T.Vector3,reduced:boolean,onThunder:()=>void){
+  const time=180-run.seconds,storm=weatherLevel(run.seconds,run.s);
+  this.sky.position.copy(position);this.ocean.position.x=position.x-350;this.ocean.position.z=position.z-250;
+  const indoors=run.choices.second==='tunnel'&&run.s>=1800&&run.s<=2082;
+  this.rain.position.copy(position);this.rain.visible=storm>.26&&!reduced&&run.phase!=='garage'&&!indoors;
+  for(const m of [this.skyMat,this.waterMat]){m.uniforms.time.value=reduced?0:time;m.uniforms.storm.value=storm;}
+  this.rainMat.uniforms.time.value=time;this.rainMat.uniforms.strength.value=T.MathUtils.smoothstep(storm,.26,.65);
+  this.sun.intensity=3.6-storm*2.0;this.sun.color.setHex(0xffd39a).lerp(new T.Color(0xb6c9df),storm*.7);
+  const fog=this.scene.fog as T.FogExp2;if(fog)fog.color.setHex(0x9aaab1).lerp(new T.Color(0x526779),storm);
+  // A broad, low-intensity illumination pulse precedes the delayed thunder.
+  const cycle=Math.floor((time-75)/22),age=(time-75)-cycle*22;
+  const pulse=cycle>=0&&!reduced?Math.max(0,1-Math.abs(age-.35)/.5):0;
+  this.sun.intensity+=pulse*.65;
+  if(cycle>=0&&age>2&&cycle!==this.lastThunder&&run.phase==='driving'){
+   this.lastThunder=cycle;onThunder();
+  }
+  if(time<75)this.lastThunder=-1;
+  return storm;
+ }
+ reset(){this.lastThunder=-1;}
+ dispose(){this.sky.geometry.dispose();this.ocean.geometry.dispose();this.rain.geometry.dispose();
+  this.skyMat.dispose();this.waterMat.dispose();this.rainMat.dispose();}
+}

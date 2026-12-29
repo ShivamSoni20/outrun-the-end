@@ -26,8 +26,11 @@ Open http://127.0.0.1:5173. The timer starts with the first throttle input. For 
 | Board a passenger | Hold F for 1.2 seconds while below 10 km/h and within 8 m |
 | Recover | Hold R for one second, costing 3 seconds |
 | Pause | Esc |
+| Cycle chase, hood and rear cameras | C |
 
 On a landscape touch device, use the on-screen controls. Steer right before a fork to take its alternate route. Supply lanes collect automatically. Repair is on the left and grip is on the right. Each pair pays once. Elias opens the dock gate automatically. Noah opens the shorter harbour lane when you steer right at its entrance.
+
+The garage offers three vehicle views, graphics quality, volume, camera shake and reduced motion. Settings and personal records are stored in browser storage when available. Results can compare the final vehicle with its clean state.
 
 The first encounter offers doors, jump struts or the intact bypass. Later choices offer battery power at the dock gate and a three-second turbo burst on the final bridge. Spent parts remain missing after recovery. Retry repeats the seed. New Route cycles through three authored hazard patterns. Successful runs are ranked by passengers, intact parts and remaining time. Personal records are stored locally when browser storage is available.
 
@@ -48,17 +51,20 @@ For a production keyboard-only drive, start the preview and run the following in
 node scripts/expedition-drive.mjs --first=flooded --second=coast --spend=jump --people=Maya,Sofia,Noah --seed=1
 ```
 
-The script uses read-only diagnostics and keyboard input. It writes screenshots and a result file to `artifacts/phase2/`. Options for the first fork are `expressway` and `flooded`. Options for the second are `tunnel` and `coast`. Use `--spend=all`, `--spend=jump` or `--spend=none`. An empty `--people=` skips boarding.
+The script uses read-only diagnostics and keyboard input. It writes screenshots and a result file to `artifacts/phase2/` by default. Use `--out=artifacts/phase3-drives` to choose another directory. Options for the first fork are `expressway` and `flooded`. Options for the second are `tunnel` and `coast`. Use `--spend=all`, `--spend=jump` or `--spend=none`. An empty `--people=` skips boarding.
+
+The visual capture scripts require installed Chrome. With `npm run dev:test` running, use `node scripts/capture-visuals.mjs final http://127.0.0.1:5173` for fixture-based scene inspection. Use `node scripts/capture-production.mjs` against the production preview on port 4374 for read-only screenshots and frame measurements.
 
 ## Project map
 
 - `src/core/rules.ts` owns the run state and validates gameplay commands.
 - `src/world/routes.ts` defines the route graph, distances and checkpoints.
-- `src/world/world.ts` preserves the opening. `src/world/expedition.ts` adds the connected districts, roads, props and hazards.
+- `src/world/world.ts` preserves the opening. `src/world/expedition.ts` adds connected roads, props and hazards. `src/world/city.ts` builds procedural scenery.
 - `src/gameplay/systems.ts` contains inventory, passengers, supplies, disaster patterns, scoring and records.
 - `src/vehicle/` contains physics, controls, model loading, component animation and damage effects.
-- `src/ui/` and `src/style.css` contain the HUD and menus. `src/main.ts` owns the fixed simulation loop and lifecycle.
+- `src/rendering/` contains materials, atmosphere, cameras, quality settings and pooled effects.
+- `src/ui/`, `src/style.css` and `src/presentation.css` contain the HUD and menus. `src/main.ts` owns the fixed simulation loop and lifecycle.
 
-The supplied VX8 model remains in `public/models/VX8.glb`. Set `vehicleUrl: null` in `src/data/assets.ts` to use the procedural fallback. See [the asset manifest](docs/LICENSE-MANIFEST.md) for provenance.
+The supplied VX8 model remains in `public/models/VX8.glb`. Set `vehicleUrl: null` in `src/data/assets.ts` to use the procedural fallback. See [asset licenses](docs/ASSET-LICENSES.md) for provenance and [rendering architecture](docs/RENDERING-ARCHITECTURE.md) for implementation details.
 
-See [the Phase 2 report](docs/PHASE-2-TEST-REPORT.md) for verification results and limitations. Phase 1 remains available in Git history.
+See the [Phase 3 report](docs/PHASE-3-TEST-REPORT.md), [baseline audit](docs/PHASE-3-BASELINE-AUDIT.md) and [performance report](docs/PERFORMANCE-REPORT.md) for verification and limitations. Earlier reports remain in `docs/`.

@@ -1,6 +1,8 @@
 import * as T from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import R from '@dimforge/rapier3d-compat';
 import {World} from './world';
+import {roadUV} from '../rendering/materials';
 import {baseX,baseY,branchOffset,branchX,branchSurfaceBounds,forks,FINISH} from './routes';
 import {Run} from '../core/rules';
 import {hazards,stops,supplyPosition,gateBypassOffset} from '../gameplay/systems';
@@ -10,6 +12,7 @@ export interface VegetationAsset extends EnvironmentAsset { readonly kind:'veget
 export interface BuildingAsset extends EnvironmentAsset { readonly kind:'building'; }
 export interface EnvironmentAssets { building?:BuildingAsset;vegetation?:VegetationAsset; }
 type Chunk={s:number;group:T.Group};
+type Fracture={group:T.Group;concrete:T.InstancedMesh;glass:T.InstancedMesh};
 const seeded=(n:number)=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
 
 export class ExpeditionWorld {
@@ -18,30 +21,43 @@ export class ExpeditionWorld {
  private serviceBody:R.RigidBody;private serviceGate=new T.Group();
  private hazards:T.Group[]=[];private stops:T.Group[]=[];private supplies:T.Group[]=[];
  private people:T.Group[]=[];
- private roadMat=new T.MeshStandardMaterial({color:0x34424a,roughness:0.36,metalness:0.18});
+ private fractures=new Map<number,Fracture>();
+ private alternates=new Map<number,T.Group>();
+ private fragmentPose=new T.Object3D();
+ private glassMat=new T.MeshStandardMaterial({color:0x8eb5c7,metalness:.45,roughness:.18});
+ private roadMat:T.MeshStandardMaterial;
  private curbMat=new T.MeshStandardMaterial({color:0x697c84,roughness:0.8});
  private lineMat=new T.MeshStandardMaterial({color:0xe9cf8d,roughness:0.65});
  private dark=new T.MeshStandardMaterial({color:0x253b46,roughness:0.75});
+ private tunnelLiner=new T.MeshStandardMaterial({color:0x526069,roughness:.84});
+ private tunnelLight=new T.MeshStandardMaterial({color:0xffe4ad,emissive:0xffc675,emissiveIntensity:1.8});
  private amber=new T.MeshStandardMaterial({color:0xf3ba48,emissive:0xa35312,emissiveIntensity:0.4});
  private cube=new T.BoxGeometry(1,1,1);
  private trunk=new T.CylinderGeometry(0.22,0.35,1,7);
  private canopy=new T.IcosahedronGeometry(1,1);
  private leaves=new T.MeshStandardMaterial({color:0x496651,roughness:0.9});
  private terrain=new T.MeshStandardMaterial({color:0x35484b,roughness:0.95});
- private facade:T.MeshStandardMaterial;
- private rain:T.LineSegments;private rainTime=0;
  private prop(parent:T.Object3D,mat:T.Material,x:number,y:number,z:number,a:number,b:number,c:number){
   const m=new T.Mesh(this.cube,mat);m.position.set(x,y,z);m.scale.set(a,b,c);m.receiveShadow=true;parent.add(m);return m;
  }
+ private mergeProps(group:T.Group){
+  const batches=new Map<T.Material,T.Mesh[]>();
+  for(const child of group.children)if(child instanceof T.Mesh&&!Array.isArray(child.material)){
+   const list=batches.get(child.material)??[];list.push(child);batches.set(child.material,list);
+  }
+  for(const [mat,meshes] of batches){
+   if(meshes.length<2)continue;
+   const parts=meshes.map(m=>{
+    m.updateMatrix();const g=m.geometry.clone().applyMatrix4(m.matrix);
+    if(!g.index)return g;const flat=g.toNonIndexed();g.dispose();return flat;
+   });
+   const merged=mergeGeometries(parts);
+   if(merged){meshes.forEach(m=>group.remove(m));group.add(new T.Mesh(merged,mat));}
+   parts.forEach(g=>g.dispose());
+  }
+ }
  constructor(private world:World,public seed:number,private assets:EnvironmentAssets={}){
-  const canvas=document.createElement('canvas');canvas.width=128;canvas.height=256;const ctx=canvas.getContext('2d')!;
-  ctx.fillStyle='#899397';ctx.fillRect(0,0,128,256);
-  for(let y=8;y<250;y+=16)for(let x=5;x<124;x+=20){ctx.fillStyle=(x+y)%4?'#344953':'#a49c79';ctx.fillRect(x,y,12,10);ctx.fillStyle='#afb4ad';ctx.fillRect(x,y+10,14,2);}
-  const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
-  this.facade=new T.MeshStandardMaterial({map:texture,color:0xb6bdb8,roughness:0.8});
-  const rainGeo=new T.BufferGeometry();rainGeo.setAttribute('position',new T.BufferAttribute(new Float32Array(280*6),3));
-  this.rain=new T.LineSegments(rainGeo,new T.LineBasicMaterial({color:0x9eb9c8,transparent:true,opacity:0.27,depthWrite:false}));
-  this.rain.frustumCulled=false;this.world.scene.add(this.rain);
+  this.roadMat=world.surfaces.asphalt;
   this.strip(660,FINISH+30,baseX,12);
   for(let i=0;i<forks.length;i++){const f=forks[i];this.branchStrip(f.start,f.end,s=>branchX(s,i),5);this.branchEdges(f.start,f.end,s=>branchX(s,i),s=>branchOffset(s,f.start,f.end,f.offset)>16,5);}
   this.branchStrip(2390,2570,s=>baseX(s)+gateBypassOffset(s),4);
@@ -76,6 +92,8 @@ export class ExpeditionWorld {
    }else if(h.kind.includes('pole')){
     const pole=this.prop(g,this.dark,0,2,0,0.3,10,0.3);pole.rotation.z=0.8;
     this.prop(g,this.amber,-2,5,0,2,0.2,0.3);
+    const wire=new T.CatmullRomCurve3([new T.Vector3(-2,5,0),new T.Vector3(-4,2,1),new T.Vector3(-6,.2,3)]);
+    g.add(new T.Mesh(new T.TubeGeometry(wire,10,.045,5,false),this.dark));
    }else if(h.kind.includes('water')||h.kind.includes('surge')){
     this.prop(g,this.curbMat,0,0.35,0,2.5,0.7,1.8);
     this.prop(g,this.amber,0,0.75,0,2.5,0.08,1.8);
@@ -86,6 +104,35 @@ export class ExpeditionWorld {
     for(let j=0;j<5;j++){const bolt=this.prop(g,boltMat,30+(j%2)*3,10+j*5,0,0.18,6,0.18);bolt.rotation.z=j%2?0.5:-0.5;}
    }else{
     for(let j=0;j<4;j++){const slab=this.prop(g,this.curbMat,(j%2)*0.8,j*0.45,0,1.3,0.4,2.1);slab.rotation.y=j*0.3;}
+    // Reinforcement and glazing give the falling slabs a visible structure.
+    for(let j=0;j<3;j++){
+     const bar=this.prop(g,this.dark,-.65+j*.55,.4,0,.055,.06,3.3);bar.rotation.y=.08*j;
+    }
+    if(h.kind.includes('Bridge'))for(const side of [-1,1]){
+     const curve=new T.CatmullRomCurve3([new T.Vector3(side*.7,.5,-3.2),
+      new T.Vector3(side*1.4,-.4,0),new T.Vector3(side*2.1,-.8,3.5)]);
+     g.add(new T.Mesh(new T.TubeGeometry(curve,12,.055,5,false),this.dark));
+    }
+    const pieces=new T.Group();this.world.scene.add(pieces);
+    const concrete=new T.InstancedMesh(this.cube,this.curbMat,14);
+    const glass=new T.InstancedMesh(this.cube,this.glassMat,18);
+    concrete.frustumCulled=glass.frustumCulled=false;pieces.add(concrete,glass);
+    this.fractures.set(i,{group:pieces,concrete,glass});
+   }
+   this.mergeProps(g);
+   if(i===4){
+    // The tunnel version falls from the ceiling. The coastal version uses
+    // the water surface above, following the same authored event.
+    const alt=new T.Group();g.add(alt);this.alternates.set(i,alt);
+    for(let j=0;j<4;j++){
+     const slab=this.prop(alt,this.curbMat,(j%2)*.8,j*.45,0,1.3,.4,2.1);slab.rotation.y=j*.3;
+     this.prop(alt,this.dark,(j%2)*.8,j*.45+.22,0,.08,.06,3);
+    }
+    this.mergeProps(alt);
+    const pieces=new T.Group();this.world.scene.add(pieces);
+    const concrete=new T.InstancedMesh(this.cube,this.curbMat,14),glass=new T.InstancedMesh(this.cube,this.glassMat,18);
+    concrete.frustumCulled=glass.frustumCulled=false;pieces.add(concrete,glass);
+    this.fractures.set(i,{group:pieces,concrete,glass});
    }
    this.hazards.push(g);
   }
@@ -125,7 +172,7 @@ export class ExpeditionWorld {
    previousWidth=width;
   }
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));geo.setIndex(indices);geo.computeVertexNormals();
-  const mesh=new T.Mesh(geo,this.roadMat);mesh.receiveShadow=true;this.world.scene.add(mesh);
+  const mesh=new T.Mesh(roadUV(geo),this.roadMat);mesh.receiveShadow=true;this.world.scene.add(mesh);
   this.world.physics.createCollider(R.ColliderDesc.trimesh(new Float32Array(vertices),new Uint32Array(indices)));
  }
  private label(g:T.Group,text:string,x:number,y:number,z:number){
@@ -140,12 +187,12 @@ export class ExpeditionWorld {
    if(previous&&active(s)){idx.push(n-2,n-1,n,n-1,n+1,n);}previous=active(s);
   }
   const geom=new T.BufferGeometry();geom.setAttribute('position',new T.Float32BufferAttribute(v,3));geom.setIndex(idx);geom.computeVertexNormals();
-  const mesh=new T.Mesh(geom,this.roadMat);mesh.receiveShadow=true;this.world.scene.add(mesh);
+  const mesh=new T.Mesh(roadUV(geom),this.roadMat);mesh.receiveShadow=true;this.world.scene.add(mesh);
   this.world.physics.createCollider(R.ColliderDesc.trimesh(new Float32Array(v),new Uint32Array(idx)).setFriction(0.7));
  }
  private chunk(start:number){
   const g=new T.Group();this.world.scene.add(g);this.chunks.push({s:start+110,group:g});
-  const matrices:T.Matrix4[]=[],curbs:T.Matrix4[]=[],buildings:T.Matrix4[]=[],roofs:T.Matrix4[]=[];
+  const matrices:T.Matrix4[]=[],curbs:T.Matrix4[]=[];
   const matrix=(x:number,y:number,z:number,a:number,b:number,c:number,yaw=0)=>{const o=new T.Object3D();o.position.set(x,y,z);o.rotation.y=yaw;o.scale.set(a,b,c);o.updateMatrix();return o.matrix.clone();};
   const end=Math.min(FINISH+20,start+220);
   for(let s=start;s<end;s+=6){
@@ -154,24 +201,9 @@ export class ExpeditionWorld {
    for(const side of [-1,1]){if(side===1&&openRight)continue;
     curbs.push(matrix(x+side*6,y+0.35,-s,0.22,0.7,6.1));
    }
-   if(s%18<6){
-    const n=s+this.seed*17;const h=10+seeded(n)*35;const bx=x+65+seeded(n+1)*85;
-    buildings.push(matrix(bx,h/2-4,-s,12+seeded(n+2)*13,h,14+seeded(n+3)*10));
-    roofs.push(matrix(bx,h-3.5,-s,9,1.1,11));
-   }
   }
   const inst=(arr:T.Matrix4[],mat:T.Material)=>{if(!arr.length)return;const m=new T.InstancedMesh(this.cube,mat,arr.length);arr.forEach((v,i)=>m.setMatrixAt(i,v));m.receiveShadow=true;g.add(m);};
   inst(matrices,this.lineMat);inst(curbs,this.curbMat);
-  if(this.assets.building){for(const m of buildings){const o=this.assets.building.create();o.applyMatrix4(m);g.add(o);}}
-  else {inst(buildings,this.facade);inst(roofs,this.dark);}
-  const ground=new T.Mesh(new T.PlaneGeometry(250,220),this.terrain);ground.rotation.x=-Math.PI/2;ground.position.set(baseX(start+110)+130,-2.5,-start-110);g.add(ground);
-  if(start<1650||start>2850){
-   const trunks=new T.InstancedMesh(this.trunk,this.dark,8),tops=new T.InstancedMesh(this.canopy,this.leaves,8);
-   for(let i=0;i<8;i++){const s=start+12+i*25,x=baseX(s)-11-seeded(s)*8,y=baseY(s)-3;
-    trunks.setMatrixAt(i,matrix(x,y+2,-s,1,5,1));tops.setMatrixAt(i,matrix(x,y+5,-s,2.2,2.7,2.2));
-   }if(this.assets.vegetation){for(let i=0;i<8;i++){const s=start+12+i*25,o=this.assets.vegetation.create();o.position.set(baseX(s)-11-seeded(s)*8,baseY(s)-3,-s);g.add(o);}}
-   else g.add(trunks,tops);
-  }
   // Curbs are continuous collision strips, sampled from the same centreline as the road.
   const verts:number[]=[],indices:number[]=[];
   for(let s=start;s<end;s+=2){const open=this.openJunction(s);
@@ -184,13 +216,15 @@ export class ExpeditionWorld {
   if(start<2250&&end>1650)for(let s=Math.max(1650,start);s<Math.min(end,2250);s+=18){
    const x=baseX(s),y=baseY(s);this.prop(g,this.dark,x,y+5,-s,15,0.65,1);
    for(const side of [-1,1]){this.prop(g,this.dark,x+side*7,y+2.5,-s,0.7,5,1);this.prop(g,this.amber,x+side*6.6,y+3.5,-s+0.5,0.25,1.8,0.2);}
-  }
-  if(start<1450&&end>850){const water=new T.Mesh(new T.PlaneGeometry(42,Math.min(220,end-start)),new T.MeshStandardMaterial({color:0x486e79,metalness:0.45,roughness:0.2}));water.rotation.x=-Math.PI/2;water.position.set(baseX(start+110)+38,-0.12,-start-110);g.add(water);}
-  if(start>=2750&&start<3250)for(let s=start;s<end;s+=24){
-   const x=baseX(s);for(const side of [-1,1]){
-    this.prop(g,this.dark,x+side*7,3,-s,0.5,6,0.6);
-    const brace=this.prop(g,this.curbMat,x+side*7,3,-s-9,0.35,19,0.35);brace.rotation.x=Math.PI/2.8;
-   }this.prop(g,this.dark,x,6,-s,15,0.5,0.5);
+   if(s>=1800&&s<=2082){
+    const next=baseX(s+18),yaw=Math.atan2(x-next,18),cx=(x+next)/2,cz=-s-9;
+    const roof=this.prop(g,this.tunnelLiner,cx,y+7.2,cz,16,.55,18.8);roof.rotation.y=yaw;
+    for(const side of [-1,1]){
+     const wall=this.prop(g,this.tunnelLiner,cx+side*8,y+3.5,cz,.65,7.1,18.8);wall.rotation.y=yaw;
+     const strip=this.prop(g,this.tunnelLight,cx+side*5.9,y+6.8,cz,.28,.15,10);strip.rotation.y=yaw;
+     const panel=this.prop(g,this.amber,cx+side*7.6,y+1.05,cz,.13,.2,14);panel.rotation.y=yaw;
+    }
+   }
   }
   const propBatches=new Map<T.Material,T.Mesh[]>();
   for(const child of [...g.children])if(child instanceof T.Mesh&&!(child instanceof T.InstancedMesh)&&child.geometry===this.cube&&!Array.isArray(child.material)){
@@ -216,24 +250,41 @@ export class ExpeditionWorld {
   this.supplies.forEach((g,i)=>{const s=supplyPosition(i,run.seed);g.position.set(baseX(s),baseY(s),-s);g.visible=!run.resources.used.has(i)&&Math.abs(s-run.s)<180;});
   this.hazards.forEach((g,i)=>{
    const h=run.director.event(i,run.choices)!;const d=h.s-run.s;
-   g.visible=d<170&&d>-25;if(!g.visible)return;
+   g.visible=d<170&&d>-25;
+   const fracture=this.fractures.get(i);
+   if(!g.visible){if(fracture)fracture.group.visible=false;return;}
    const x=baseX(h.s)+(h.lane*3)+(run.choices.first==='flooded'?branchOffset(h.s,850,1450,38):0)+(run.choices.second==='coast'?branchOffset(h.s,1650,2250,42):0);
-   const t=Math.max(0,Math.min(1,(150-d)/65-h.delay));
+   const t=Math.max(0,Math.min(1,(125-d)/65-h.delay));
+   const alt=this.alternates.get(i);
+   if(alt){
+    const falling=h.kind==='Falling concrete structures';
+    for(const child of g.children)child.visible=child===alt?falling:!falling;
+   }
+   if(fracture){
+    fracture.group.visible=t>.08&&d> -25&&(!alt||alt.visible);
+    fracture.group.position.set(x,baseY(h.s),-h.s);
+    if(fracture.group.visible){
+     for(let kind=0;kind<2;kind++){
+      const isGlass=kind===1,mesh=isGlass?fracture.glass:fracture.concrete;
+      for(let j=0;j<mesh.count;j++){
+       const n=i*71+j*13+(isGlass?97:0),u=Math.max(0,Math.min(1,(t-.08-j%4*.025)/.82));
+       const pose=this.fragmentPose,spread=1+u*5;
+       pose.position.set((seeded(n)-.5)*spread*2,Math.max(.08,(4+seeded(n+1)*4)*(1-u*u)),
+        (seeded(n+2)-.5)*spread*2);
+       pose.rotation.set(u*5+n,u*3+n*.4,u*4);
+       if(isGlass)pose.scale.set(.12+seeded(n+3)*.16,.025,.18+seeded(n+4)*.2);
+       else pose.scale.set(.18+seeded(n+3)*.35,.12+seeded(n+4)*.22,.22+seeded(n+5)*.36);
+       pose.updateMatrix();mesh.setMatrixAt(j,pose.matrix);
+      }
+      mesh.instanceMatrix.needsUpdate=true;
+     }
+    }
+   }
    if(h.kind.includes('water')||h.kind.includes('surge')){g.position.set(x,baseY(h.s)-0.2+(1-t)*-0.6,-h.s);g.rotation.z=0;}
    else if(h.kind.includes('Storm')){g.position.set(x,baseY(h.s),-h.s);g.rotation.z=0;}
    else if(h.kind.includes('container')||h.kind.includes('crane')){g.position.set(x+h.lane*(1-t)*6,baseY(h.s),-h.s);g.rotation.z=0;}
    else{g.position.set(x,baseY(h.s)+(1-t)*9,-h.s);g.rotation.z=(1-t)*0.65;}
   });
-  const tunnel=run.s>=1650&&run.s<2250&&run.choices.second!=='coast';
-  const fog=this.world.scene.fog as T.FogExp2;fog.density=tunnel?0.009:0.0015;
-  this.world.sun.intensity=tunnel?1.2:3.6;
-  this.rain.visible=run.s>2850&&!reduced;
-  if(this.rain.visible){this.rainTime+=dt;this.rain.position.set(baseX(run.s),baseY(run.s),-run.s);
-   const a=this.rain.geometry.getAttribute('position') as T.BufferAttribute;
-   for(let i=0;i<280;i++){const x=(seeded(i*3+1)-0.5)*45,z=(seeded(i*3+2)-0.5)*60,y=(seeded(i*3+3)*18-this.rainTime*11%18+18)%18;
-    a.setXYZ(i*2,x,y,z);a.setXYZ(i*2+1,x-0.13,y+0.65,z);
-   }a.needsUpdate=true;
-  }
  }
- reset(){this.gateLift=0;this.rainTime=0;this.gate.position.y=0;this.gateBody.setEnabled(true);this.serviceBody.setEnabled(true);}
+ reset(){this.gateLift=0;this.gate.position.y=0;this.gateBody.setEnabled(true);this.serviceBody.setEnabled(true);}
 }

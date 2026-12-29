@@ -6,13 +6,14 @@ const args=Object.fromEntries(process.argv.slice(2).map(x=>x.replace(/^--/,'').s
 const first=args.first??'expressway',second=args.second??'tunnel',seed=Number(args.seed??0);
 const people=(args.people??'Maya,Sofia,Elias').split(',').filter(Boolean);
 const spend=args.spend??'none',name=args.name??first+'-'+second+'-'+seed;
+const output=args.out??'artifacts/phase2';
 const base=s=>22*(1-Math.cos(Math.max(0,s-50)/180))-offset(s,3090,3300,22);
 function offset(s,a,b,h){return s<=a||s>=b?0:h*Math.sin(Math.PI*(s-a)/(b-a))**2;}
 const browser=await chromium.launch({channel:'chrome',headless:true});
 const page=await browser.newPage({viewport:{width:800,height:450}});
 const errors=[],events=[],shots=new Set(),held=new Set();page.on('pageerror',e=>errors.push(e.message));
 page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
-fs.mkdirSync('artifacts/phase2',{recursive:true});
+fs.mkdirSync(output,{recursive:true});
 const key=async(k,on)=>{if(on&&!held.has(k)){await page.keyboard.down(k);held.add(k);}else if(!on&&held.has(k)){await page.keyboard.up(k);held.delete(k);}};
 try{
  await page.goto(args.url??'http://127.0.0.1:4173');await page.waitForFunction(()=>window.outrun);
@@ -21,7 +22,7 @@ try{
  await page.locator('summary').filter({hasText:'CONTROLS & SETTINGS'}).click();
  await page.locator('#quality').selectOption('low');
  for(let i=0;i<seed;i++)await page.getByRole('button',{name:'CHANGE PATTERN'}).click();
- await page.screenshot({path:'artifacts/phase2/'+name+'-garage.png'});
+ await page.screenshot({path:output+'/'+name+'-garage.jpg',type:'jpeg',quality:85});
  await page.getByRole('button',{name:'START ENGINE'}).click();
  let lastZone=null,lastPeople='',lastChoice='',state=initial;const start=Date.now(),trace=[];let traceAt=-1;
  while(Date.now()-start<2400000){
@@ -59,16 +60,21 @@ try{
   }
   await key('w',gas);await key('s',brake);await key('f',board);
   for(const [label,at] of [['first-fork',820],['district-one',1150],['second-fork',1620],['district-two',1850],['gate',2400],['bridge',2900],['harbour',3330]]){
-   if(s>=at&&!shots.has(label)){shots.add(label);await page.screenshot({path:'artifacts/phase2/'+name+'-'+label+'.png'});}
+   if(s>=at&&!shots.has(label)){shots.add(label);await page.screenshot({path:output+'/'+name+'-'+label+'.jpg',type:'jpeg',quality:85});}
   }
   const choice=JSON.stringify(state.choices);if(choice!==lastChoice){lastChoice=choice;events.push('choices '+choice);}
   if(Math.floor(s/50)!==traceAt){traceAt=Math.floor(s/50);trace.push({s:Math.round(s),x:+x.toFixed(2),yaw:+state.yaw.toFixed(3),speed:+v.toFixed(1),hp:Math.round(state.hp),seconds:Math.round(state.seconds),drawCalls:state.drawCalls,triangles:state.triangles,p95:state.p95});}
   await page.waitForTimeout(70);
  }
  for(const k of [...held])await key(k,false);
- await page.screenshot({path:'artifacts/phase2/'+name+'-result.png'});
- const report={name,first,second,seed,requestedPeople:people,spend,wallSeconds:(Date.now()-start)/1000,events,errors,state};
- fs.writeFileSync('artifacts/phase2/'+name+'-trace.json',JSON.stringify(trace,null,2));
- fs.writeFileSync('artifacts/phase2/'+name+'.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));
+ const wallSeconds=(Date.now()-start)/1000;
+ // Allow the result panel and camera transition to settle for visual evidence.
+ await page.waitForTimeout(1200);
+ await page.screenshot({path:output+'/'+name+'-result.jpg',type:'jpeg',quality:85});
+ await page.waitForTimeout(2600);
+ await page.screenshot({path:output+'/'+name+'-ending.jpg',type:'jpeg',quality:85});
+ const report={name,first,second,seed,requestedPeople:people,spend,wallSeconds,events,errors,state};
+ fs.writeFileSync(output+'/'+name+'-trace.json',JSON.stringify(trace,null,2));
+ fs.writeFileSync(output+'/'+name+'.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));
  if(state.phase!=='results'||!state.record||state.choices.first!==first||state.choices.second!==second||people.some(p=>!state.passengers.includes(p))||errors.length)process.exitCode=1;
 }finally{await browser.close();}
