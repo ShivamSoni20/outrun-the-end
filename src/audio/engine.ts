@@ -1,0 +1,7 @@
+export class Sound {
+ ctx?:AudioContext; gain?:GainNode; oscillator?:OscillatorNode; muted=false;
+ start(){if(!this.ctx){this.ctx=new AudioContext();this.gain=this.ctx.createGain();this.gain.gain.value=0;this.gain.connect(this.ctx.destination);this.oscillator=this.ctx.createOscillator();this.oscillator.type='sawtooth';const filter=this.ctx.createBiquadFilter();filter.frequency.value=240;this.oscillator.connect(filter).connect(this.gain);this.oscillator.start();}void this.ctx.resume();}
+ update(speed:number,active:boolean){if(!this.ctx||!this.gain||!this.oscillator)return;this.gain.gain.setTargetAtTime(active&&!this.muted?0.035:0,this.ctx.currentTime,0.1);this.oscillator.frequency.setTargetAtTime(35+Math.abs(speed)*3,this.ctx.currentTime,0.15);}
+ effect(kind:'impact'|'transform'|'skid'){if(!this.ctx||this.muted)return;const ctx=this.ctx;const b=ctx.createBuffer(1,ctx.sampleRate*0.3,ctx.sampleRate);const a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const src=ctx.createBufferSource();src.buffer=b;const filter=ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=kind==='impact'?180:kind==='transform'?900:1600;const g=ctx.createGain();g.gain.value=kind==='skid'?0.02:0.12;src.connect(filter).connect(g).connect(ctx.destination);src.start();src.onended=()=>{src.disconnect();filter.disconnect();g.disconnect();};}
+ dispose(){void this.ctx?.close();}
+}
