@@ -1,4 +1,5 @@
-import {field} from './ground';
+import {evergreen,distantEvergreen,landscapeMap} from './alpine';
+import {elevation,field} from './ground';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {World} from './world';
@@ -49,7 +50,11 @@ export class CityWorld {
  private cube=new T.BoxGeometry(1,1,1);
  private pole=new T.CylinderGeometry(1,1,1,7);
  private palm=palmGeometry();
+ private fir=evergreen();
+ private distantFir=distantEvergreen();
+ private cliffs=new T.MeshStandardMaterial({map:landscapeMap('rock'),vertexColors:true,roughness:1});
  private rock=new T.IcosahedronGeometry(1,1);
+ private glazing=new T.MeshStandardMaterial({color:0xffffff,metalness:.66,roughness:.24});
  private steel=new T.MeshStandardMaterial({color:0x364653,roughness:.55,metalness:.65});
  private concrete=new T.MeshStandardMaterial({color:0x879497,roughness:.86});
  private light=new T.MeshStandardMaterial({color:0xffcf7b,emissive:0xff9e37,emissiveIntensity:1.6});
@@ -77,6 +82,7 @@ export class CityWorld {
     '#include <begin_vertex>\n transformed.x += sin(coastWind*1.3 + instanceMatrix[3].z*.09 + position.y)*.055*max(position.y-5.5,0.);');
   };
   for(let s=20;s<FINISH+18;s+=220)this.sector(s);
+  this.mountainRange(-275,0x354e49,4);
   this.mountainRange(-620,0x62747c,1);this.mountainRange(500,0x57675e,2);
   this.waterRibbon(900,1410,()=>18,43,-.85);
   this.waterRibbon(930,1370,()=>65,46,-.85);
@@ -129,6 +135,26 @@ export class CityWorld {
     const k=Math.floor(rnd(n+2)*3),sx=x+23+rnd(n)*8,z=-s,h=4.6+rnd(n+3)*4,w=8+rnd(n+4)*4,d=10;
     box(this.facade[k],'facade'+k,sx,y-1.8+h/2,z,w,h,d);
     box(this.steel,'steel',sx,y-1.8+h+.15,z,w+.5,.3,d+.5);
+    // Recessed glazing, deep balcony returns and bays that project toward the street.
+    const inset=sx-w*.5;
+    const floors=2+Math.floor(rnd(n+12)*5);
+    const bottom=y+h-1.8;
+    for(let floor=0;floor<floors;floor++){
+     const level=bottom+floor*3.16;
+     const setback=floor>=floors-1?1.15:0;
+     box(this.facade[0],'facade0',sx+setback,level+1.5,z,w-setback*2,3.1,d-.5);
+     box(this.concrete,'concrete',sx+setback-.55,level,z,w+1.36-setback*2,.22,d+.25);
+     for(const off of [-4.55,-1.54,1.54,4.55]){
+      box(this.steel,'steel',inset+setback*2-.31,level+1.56,z+off,.65,3.12,.2);
+     }
+     for(const off of [-3.05,0,3.05]){
+      box(this.facade[0],'facade0',inset+setback*2-.1,level+1.6,z+off,.13,2.48,2.66);
+      box(this.concrete,'concrete',inset+setback*2-.3,level+.37,z+off,.67,.14,2.78);
+     }
+     box(this.steel,'steel',inset+setback*2-1.17,level+1,z,.09,.11,9.8);
+     for(const off of [-4.8,0,4.8])box(this.steel,'steel',inset+setback*2-1.17,level+.52,z+off,.09,1,.09);
+    }
+    box(this.concrete,'concrete',sx+.9,bottom+floors*3.16,z,w-1.35,.34,d);
     // Street-facing arcade, illuminated transoms and projecting sunshades.
     const face=sx-w/2;
     for(let j=-2;j<=2;j++){
@@ -138,7 +164,7 @@ export class CityWorld {
     box(this.steel,'steel',face-.72,y+2.73,z,1.7,.16,10.4);
     box(this.light,'light',face-1.48,y+2.61,z,.09,.07,9.8);
     box(this.concrete,'concrete',sx,y+h-1.76,z,w+.45,.24,d+.45);
-    box(this.steel,'steel',sx+1,y+h-1.1,z,2.5,1.24,3);
+    box(this.steel,'steel',sx+1,bottom+floors*3.16+.79,z,2.5,1.24,3);
     box(this.concrete,'concrete',sx,y-1.5,z,w+1,.55,d+1);
     box(this.light,'light',sx,y+.7,z+d/2+.06,w*.65,.07,.08);
     add('shop'+k,this.signPlane,this.shopSigns[k],sx,y+1.7,z+d/2+.08,w*.8,1.05,1);
@@ -217,6 +243,27 @@ export class CityWorld {
      for(const side of [-1,1])box(this.steel,'steel',x-w/2-1.32,y+floor+.49,z+side*d*.395,.09,.94,.09);
     }
    }
+   // Projecting window frames and recessed panes on the street-facing elevation.
+   if(!industrial){
+    const face=x-w/2;
+    const bays=Math.max(3,Math.floor(d/3.1)),spacing=d/bays;
+    for(let floor=1;floor<Math.floor(h/3.5);floor++){
+     const level=y+floor*3.5;
+     for(let bay=0;bay<bays;bay++){
+      const zc=z-d/2+(bay+.5)*spacing;
+      const tint=rnd(n+floor*61+bay*7)>.83?0x9e8865:
+       [0x294659,0x3f5969,0x506673][(floor+bay+kind)%3];
+      box(this.steel,'steel',face-.09,level+1.32,zc,.18,2.58,spacing-.22);
+      box(this.glazing,'glazing',face-.195,level+1.32,zc,.06,2.29,spacing-.49,0,tint);
+      if(kind!==0)box(this.concrete,'concrete',face-.27,level+.09,zc,.51,.13,spacing-.1);
+     }
+    }
+   }
+   for(let unit=0;unit<3;unit++){
+    const ux=x-w*.22+unit*w*.19;
+    box(this.steel,'steel',ux,y+h+.55,z+d*.22,1.35,.72,2.2);
+    box(this.concrete,'concrete',ux,y+h+.94,z+d*.22,1.43,.12,2.27);
+   }
    // Horizontal ledges break up the facade at the scale of each building.
    if(kind===1||kind===2)for(let j=1;j<4;j++)
     box(this.concrete,'concrete',x,y+h*j/4,z,w+.25,.12,d+.25);
@@ -248,10 +295,24 @@ export class CityWorld {
    const x=baseX(s)-23-rnd(s+8)*12,y=baseY(s)-3.3;
    add('shore-rock',this.rock,this.concrete,x,y,-s,1+rnd(s)*2,.5+rnd(s+2)*1.2,1+rnd(s+3)*2,rnd(s)*6,0x797c73);
   }
+  // Windbreaks grow in uneven stands above the tidal flats.
+  for(let station=start;station<end;station+=38){
+   if(!field(station)||rnd(station+22)<.23)continue;
+   const depth=29+29*rnd(station+48);
+   for(let j=0;j<12;j++){
+    const k=station*13+j*17,s=station+rnd(k)*31;
+    if(!field(s))continue;
+    const d=depth+12*(rnd(k+2)-.5),x=baseX(s)-d,y=elevation(s,d);
+    const h=4+9*rnd(k+3),w=h*(.76+.4*rnd(k+7));
+    if(d>27)this.world.fixedBox([.18,h*.32,.18],new T.Vector3(x,y+h*.32,-s));
+    add('fir',this.fir.geo,this.fir.mat,x,y-.22,-s,w,h,w,rnd(k)*6,[0xffffff,0xcadcbc,0xe4e2ba][j%3]);
+    add('distant-fir',this.distantFir,this.fir.mat,x,y-.22,-s,w,h,w,rnd(k)*6,[0xffffff,0xcadcbc,0xe4e2ba][j%3]);
+   }
+  }
   for(const [key,batch] of batches){
    const mesh=new T.InstancedMesh(geometries.get(key)!,batch.mat,batch.matrices.length);
    batch.matrices.forEach((m,i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,batch.colors![i]);});
-   mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
+   mesh.name=key;mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
   }
   this.land(start,end,group);
  }
@@ -277,20 +338,21 @@ export class CityWorld {
   const land=new T.Mesh(g,this.terrain);land.receiveShadow=true;group.add(land);
  }
  private mountainRange(offset:number,colour:number,seed:number){
-  const v:number[]=[],c:number[]=[],uv:number[]=[],idx:number[]=[],rows=180,cols=20;
+  const v:number[]=[],c:number[]=[],uv:number[]=[],idx:number[]=[],rows=360,cols=28;
   for(let i=0;i<=rows;i++)for(let j=0;j<=cols;j++){
-   const s=-500+i*30,t=j/cols,shape=Math.sin(t*Math.PI)**1.5;
+   const s=-500+i*15,t=j/cols,shape=Math.sin(t*Math.PI)**1.5;
    const ridge=.48+.22*Math.sin(s*.008+seed)+.15*Math.sin(s*.021+seed*3)+.1*Math.sin(s*.046);
-   const y=-9+shape*(55+ridge*150)+(rnd(i*31+j*13)-.5)*shape*8;
+   const spurs=Math.sin(s*.064+9*t+Math.sin(t*14))*9+Math.sin(s*.138+t*22)*4;
+   const y=-9+shape*((seed===4?18:65)+ridge*(seed===4?102:220)+spurs+(rnd(i*31+j*13)-.5)*12);
    v.push(offset+(t-.5)*240+Math.sin(s*.006)*38,y,-s);
    uv.push((offset+(t-.5)*240)/48,(s+y*.3)/48);
-   const col=new T.Color(colour).lerp(new T.Color(0x9b9e91),T.MathUtils.clamp(y/200,0,.65)).multiplyScalar(.84+rnd(i*23+j)*.19);
-   c.push(col.r,col.g,col.b);
+   const col=new T.Color(colour).lerp(new T.Color(0xe2e2d9),T.MathUtils.smoothstep(y+spurs*1.6,142,213)).multiplyScalar(.84+rnd(i*23+j)*.19);
+   c.push(col.r*1.9,col.g*1.9,col.b*1.9);
    if(i<rows&&j<cols){const k=i*(cols+1)+j,l=k+cols+1;idx.push(k,k+1,l,k+1,l+1,l);}
   }
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));
   g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
-  const m=new T.Mesh(g,this.terrain);this.world.scene.add(m);
+  const m=new T.Mesh(g,this.cliffs);this.world.scene.add(m);
  }
  private bridge(){
   const group=new T.Group();group.name='Suspension bridge';
@@ -375,7 +437,15 @@ export class CityWorld {
   group.name='Evacuation ferry';this.world.scene.add(group);
  }
  update(s:number,time:number,reduced:boolean,low=false){
-  for(const c of this.sectors)c.group.visible=c.s>s-150&&c.s<s+(low?320:540);
+  for(const c of this.sectors){
+   c.group.visible=c.s>s-150&&c.s<s+(low?320:540);
+   if(!c.group.visible)continue;
+   const close=!low&&Math.abs(c.s-s)<165;
+   for(const mesh of c.group.children){
+    if(mesh.name==='fir')mesh.visible=close;
+    if(mesh.name==='distant-fir')mesh.visible=!close;
+   }
+  }
   this.wind.value=reduced?0:time;
   for(let i=0;i<this.cranes.length;i++)this.cranes[i].rotation.y=reduced?0:Math.sin(time*.12+i)*.09;
  }

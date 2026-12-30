@@ -39,7 +39,7 @@ export function adapt(id:string,name:string,loaded:{root:T.Group;label:string;si
   if(!(o instanceof T.Mesh))return;
   for(const m of [o.material].flat()){
    if(!(m instanceof T.MeshStandardMaterial)||factory.has(m))continue;
-   const key=/yellow/i.test(m.name)?'Body':/polished|titanium/i.test(m.name)?'Rims':/piano/i.test(m.name)?'Trim':/smoke/i.test(m.name)?'Glass':'';
+   const key=/yellow|body paint/i.test(m.name)?'Body':/polished|titanium/i.test(m.name)?'Rims':/piano/i.test(m.name)?'Trim':/smoke/i.test(m.name)?'Glass':'';
    if(!key)continue;
    factory.set(m,m.color.clone());finishes.set(key,[...finishes.get(key)??[],m]);
   }

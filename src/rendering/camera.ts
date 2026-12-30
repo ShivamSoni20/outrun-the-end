@@ -64,7 +64,7 @@ export class CameraRig {
    this.desired.y+=reverse?2.5:2.7+speed*.013;
    this.aim.copy(pos).addScaledVector(this.forward,reverse?-6:7+speed*.18)
     .addScaledVector(this.right,-chassis.steering*.45);
-   this.aim.y+=1.0;fov=run.turboTime>0?85:T.MathUtils.lerp(60,78,T.MathUtils.clamp(speed/45,0,1));
+   this.aim.y+=1.0;fov=run.turboTime>0?85:T.MathUtils.lerp(60,83,T.MathUtils.clamp(speed/90,0,1));
    this.origin.copy(pos);this.origin.y+=1.15;this.rayDir.subVectors(this.desired,this.origin);
    const length=this.rayDir.length();this.rayDir.normalize();
    const hit=this.world.physics.castRay(new R.Ray(this.origin,this.rayDir),length,true,undefined,undefined,undefined,chassis.body);

@@ -17,7 +17,12 @@ fs.mkdirSync(output,{recursive:true});
 const key=async(k,on)=>{if(on&&!held.has(k)){await page.keyboard.down(k);held.add(k);}else if(!on&&held.has(k)){await page.keyboard.up(k);held.delete(k);}};
 try{
  await page.goto(args.url??'http://127.0.0.1:4173');await page.waitForFunction(()=>window.outrun);
+ if(process.env.ITALIA==='1'){
+  await page.click('[aria-label="Next vehicle"]');
+  await page.getByLabel('Body',{exact:true}).fill('#136cdd');
+ }
  const initial=await page.evaluate(()=>window.outrun.snapshot());
+ if(process.env.ITALIA==='1'&&!initial.model.includes('458'))throw Error('Ferrari unavailable');
  if(initial.mode!=='full')throw Error('Production full game required');
  await page.locator('summary').filter({hasText:'CONTROLS & SETTINGS'}).click();
  await page.locator('#quality').selectOption(args.quality??'low');
@@ -29,6 +34,9 @@ try{
  while(Date.now()-start<350000){
   state=await page.evaluate(()=>window.outrun.snapshot());const s=-state.position.z,x=state.position.x,v=Math.abs(state.speed);
   if(state.phase==='results')break;
+  if(v>100/3.6&&!shots.has('100kph')){
+   shots.add('100kph');events.push('100 km/h at '+(180-state.seconds).toFixed(3)+' seconds');
+  }
   if(state.zone!==lastZone){
    if(state.zone){events.push('zone '+state.zone+' at '+Math.round(s));
     const choice=state.zone==='opening'?(spend==='all'?'q':spend==='jump'?'e':null):state.zone==='gate'?(spend==='all'||spend==='jump'?'q':'e'):(spend==='all'||spend==='jump'?'q':'e');
@@ -36,9 +44,9 @@ try{
    }lastZone=state.zone;
   }
   if(state.passengers.join()!==lastPeople){lastPeople=state.passengers.join();events.push('aboard '+lastPeople);}
-  const stop=[{s:720,n:'Maya'},{s:1510,n:'Sofia'},{s:2320,n:'Elias'},{s:2760,n:'Noah'}].find(p=>people.includes(p.n)&&!state.passengers.includes(p.n)&&s<p.s+8&&s>p.s-55&&state.passengers.length<3);
+  const stop=[{s:720,n:'Maya'},{s:1510,n:'Sofia'},{s:2320,n:'Elias'},{s:2760,n:'Noah'}].find(p=>people.includes(p.n)&&!state.passengers.includes(p.n)&&s<p.s+8&&s>p.s-160&&state.passengers.length<3);
   // Recover via the real hold action, never while boarding or near a choice.
-  if(!stop&&!state.zone&&v<2&&s>100){
+  if((!stop||stop.s-s>18)&&!state.zone&&v<2&&s>100){
    if(!stalled)stalled=Date.now();
    if(Date.now()-stalled>1700){
     events.push('recovery key at '+Math.round(s));
@@ -50,7 +58,7 @@ try{
   if(first==='flooded'&&s>760&&s<850)targetOffset=3.6;
   if(second==='coast'&&s>1560&&s<1650)targetOffset=3.6;
   if(state.passengers.includes('Noah')&&s>3000&&s<3090)targetOffset=3.6;
-  const upcoming=[720,1510,2320,2760].find(p=>s>p-75&&s<p+8);
+  const upcoming=[720,1510,2320,2760].find(p=>s>p-160&&s<p+8);
   if(upcoming&&stop)targetOffset=-3;
   const path=t=>base(t)+(state.choices.first==='flooded'?offset(t,850,1450,38):0)+(state.choices.second==='coast'?offset(t,1650,2250,42):0)+(state.gate==='bypass'?offset(t,2390,2570,13):0)+(state.choices.service?offset(t,3090,3300,22):0);
   let target=path(s+25)+targetOffset;
@@ -63,7 +71,7 @@ try{
   let brake=false,gas=true,board=false;
   if(stop){
    const d=stop.s-s;
-   if(d<Math.max(8,v*v/46+7)&&v>1.1){brake=true;gas=false;}
+   if(d<Math.max(8,v*v/24+7)&&v>1.1){brake=true;gas=false;}
    else if(d<=7&&d>=-7&&v<2.5){gas=false;board=true;}
    else if(d<14&&v>2.5){brake=true;gas=false;}
    if(d<7&&d>0&&v<=1.1){gas=false;board=true;}

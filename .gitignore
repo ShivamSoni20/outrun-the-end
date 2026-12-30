@@ -4,3 +4,11 @@ test-results/
 playwright-report/
 *.log
 .npm-cache/
+
+# Generated coastal test runs
+/.cache/
+/artifacts/italia/
+/artifacts/speed458/
+/artifacts/speed458-retry/
+/artifacts/coastal/
+/artifacts/coastal-final/

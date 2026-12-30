@@ -1,4 +1,6 @@
 import {baseX} from './world/routes';
+import {Traffic} from './world/traffic';
+import {italia} from './vehicle/italia';
 import {adapt,rescue} from './vehicle/fleet';
 import {garage} from './vehicle/garage';
 import './garage.css';
@@ -35,7 +37,7 @@ async function boot(){
  const renderer=new T.WebGLRenderer({canvas:el('game') as HTMLCanvasElement,antialias:true,powerPreference:'high-performance'});
  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
- const world=new World(),expedition=new ExpeditionWorld(world,0);
+ const world=new World(),traffic=new Traffic(world),expedition=new ExpeditionWorld(world,0);
  const atmosphere=new Atmosphere(world.scene,world.sun),city=new CityWorld(world,atmosphere.ocean.material),environment=reflectionEnvironment(renderer);
  const generator=new T.PMREMGenerator(renderer),room=new RoomEnvironment();
  const studio=generator.fromScene(room,.04);room.dispose();
@@ -53,7 +55,9 @@ async function boot(){
    const left=loaded.root.getObjectByName(a)!,right=loaded.root.getObjectByName(b)!;left.name=b;right.name=a;
   }
  }
- const fleet=[adapt('vx8','VX-8',loaded,world.scene),adapt('ranger','Ranger',rescue(),world.scene)];
+ const second=await italia().then(model=>adapt('458','Ferrari 458 Italia',model,world.scene))
+  .catch(error=>{console.warn('Ferrari unavailable',error);return adapt('ranger','Ranger',rescue(),world.scene)});
+ const fleet=[adapt('vx8','VX-8',loaded,world.scene),second];
  let {car,cleanCar,scuffs,damageFX,wheelRig}=fleet[0],vehicle=fleet[0];
  const release=new PartRelease(world.scene);
  const shadow=new ContactShadow(world.scene),roadFX=new WorldEffects(world.scene);
@@ -75,7 +79,9 @@ async function boot(){
   ({car,cleanCar,scuffs,damageFX,wheelRig}=v);
   car.visible=true;car.add(headlights,headlights.target);chassis.radius=wheelRig[0].radius;
   el('compare-car').textContent='COMPARE CLEAN '+v.name;
-  chassis.trackHalf=v.id==='ranger'?Math.abs(wheelRig[0].rest.x):.82;
+  chassis.sport=v.id==='458';
+  chassis.trackHalf=v.id!=='vx8'?Math.abs(wheelRig[0].rest.x):.82;
+  chassis.axles=v.id==='458'?[wheelRig[0].rest.z,wheelRig[1].rest.z]:[-1.35,1.35];
   el('asset').textContent=v.loaded.label;document.body.dataset.vehicle=v.name;
  });
  try{
@@ -109,7 +115,7 @@ async function boot(){
  el('pause').onclick=pause;el('resume').onclick=()=>{run.resume();input.clear();last=performance.now();sound.start();};
  el('start').onclick=()=>{run.start();sound.start();input.clear();el('caption').textContent='W / ↑ to accelerate · Hold R to recover (−3 s)';};
  const restart=(seed=run.seed)=>{
-  release.clear();deployment.clear();world.reset();expedition.reset();atmosphere.reset();roadFX.reset();rig.reset();
+  release.clear();deployment.clear();traffic.reset();world.reset();expedition.reset();atmosphere.reset();roadFX.reset();rig.reset();
   run=new Run('full',seed);savedRun=null;chassis.reset();input.clear();railAge=fxTime=skidTime=impact=0;
   accumulator=simAccumulator=0;lastPassengers=0;lastResult=false;lastCountdown=30;
   heardHazards.clear();
@@ -232,7 +238,7 @@ async function boot(){
      scale=dt*60;simAccumulator+=dt;
      while(simAccumulator+1e-9>=1/60&&run.phase==='driving'){
       const wasAirborne=chassis.grounded===0,vertical=chassis.body.linvel().y;
-      chassis.step(1/60,input,run);simAccumulator=Math.max(0,simAccumulator-1/60);
+      traffic.step(-chassis.current.z,1/60);chassis.step(1/60,input,run);simAccumulator=Math.max(0,simAccumulator-1/60);
       if(wasAirborne&&chassis.grounded>0&&vertical< -3)rig.land(vertical);
       if(chassis.impact>0){impact=chassis.impact;sound.effect('impact');el('caption').textContent=`Impact · −${Math.ceil(impact)} condition`;}
      }
@@ -254,7 +260,7 @@ async function boot(){
   parts:run.inventory.flags,record:run.record,resources:{used:[...run.resources.used],wetGrip:run.resources.wetGrip},
   turboTime:run.turboTime,distance:run.distance,doors:run.doors,struts:run.struts,progress:run.progress,
   wheels:chassis.wheels,radius:chassis.radius,position:chassis.body.translation(),speed:chassis.speed,steering:chassis.steering,yaw:chassis.yaw,grounded:chassis.grounded,
-  bodies:world.physics.bodies.len(),colliders:world.physics.colliders.len(),objects:world.scene.children.length,
+  traffic:traffic.snapshot(),bodies:world.physics.bodies.len(),colliders:world.physics.colliders.len(),objects:world.scene.children.length,
   model:vehicle.loaded.label,dimensions:vehicle.loaded.size,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
   geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,storm,quality:quality.preset,camera:rig.mode,
   avgFrameMs:frameAverage,p95:[...frameTimes].filter(t=>t>0).sort((a,b)=>a-b)[Math.floor(Math.max(0,Math.min(frameIndex,120)-1)*.95)]??0,

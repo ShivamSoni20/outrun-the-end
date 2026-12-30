@@ -1,3 +1,4 @@
+import {gearFor} from '../vehicle/drivetrain';
 export type SoundEffect='horn'|'impact'|'transform'|'skid'|'thunder'|'rescue'|'victory'|'failure'|'gear'|'scrape'|'collapse'|'countdown';
 type Bus='engine'|'environment'|'effects'|'interface'|'dialogue';
 export class Sound {
@@ -35,9 +36,9 @@ export class Sound {
  applyVolume(){if(this.ctx&&this.master)this.master.gain.setTargetAtTime(this.muted?0:this.volume,this.ctx.currentTime,.08);}
  update(speed:number,active:boolean,throttle=0,storm=0,boost=false,loose=0){
   if(!this.ctx||!this.motor||!this.harmonic||!this.motorGain||!this.filter)return;
-  const t=this.ctx.currentTime,v=Math.abs(speed),gear=Math.min(5,Math.floor(v/10));
+  const t=this.ctx.currentTime,v=Math.abs(speed),gear=gearFor(v);
   if(active&&this.lastActive&&gear>this.gear)this.effect('gear');this.gear=gear;this.lastActive=active;
-  const rpm=40+(v-gear*7)*2.8+throttle*12;
+  const rpm=30+v/[15,25,36,47,58,69,82][gear]*105+throttle*9;
   this.motor.frequency.setTargetAtTime(rpm,t,.09);this.harmonic.frequency.setTargetAtTime(rpm*2,t,.1);
   this.filter.frequency.setTargetAtTime(180+v*11+throttle*110,t,.12);
   this.motorGain.gain.setTargetAtTime(active?.018+throttle*.018:0,t,.12);

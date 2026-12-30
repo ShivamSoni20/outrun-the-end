@@ -1,3 +1,4 @@
+import {landscapeMap} from './alpine';
 import * as T from 'three';
 import R from '@dimforge/rapier3d-compat';
 import {baseX,baseY} from './routes';
@@ -14,7 +15,7 @@ export function elevation(s:number,d:number){
  return baseY(s)+amplitude*(.48*Math.sin(s*.09+d*.13)+.16*Math.cos(d*.37)+.055*Math.sin(s*.7)) - Math.max(0,d-64)*.16;
 }
 export function buildGround(world:World){
- const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.94});
+ const material=new T.MeshStandardMaterial({vertexColors:true,map:landscapeMap('meadow'),roughness:.94});
  const grass=new T.MeshStandardMaterial({side:T.DoubleSide,color:0xffffff});
  const blade=new T.BufferGeometry();
  const tips:number[]=[];
@@ -28,18 +29,18 @@ export function buildGround(world:World){
   shader.vertexShader='uniform float breeze;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed.x+=position.y*.32*sin(breeze+instanceMatrix[3].x*.7+instanceMatrix[3].z*.24);');
  };
  for(const [a,b] of meadows){
-  const v:number[]=[],idx:number[]=[],colors:number[]=[],poses:T.Matrix4[]=[];
+  const v:number[]=[],uv:number[]=[],idx:number[]=[],colors:number[]=[],poses:T.Matrix4[]=[];
   const palette={GRASS:0x70884a,DIRT:0x967250,GRAVEL:0x898071,MUD:0x69503e,SAND:0xd5b779,SHALLOW_WATER:0x426d74};
   for(let s=a;s<=b;s+=2)for(let d=6;d<=86;d++){
    const i=v.length/3,x=baseX(s)-d,y=elevation(s,d),noise=Math.sin(s*31+d*13)*43758.54%1;
-   v.push(x,y,-s);colors.push(...new T.Color(palette[surface(d)]).multiplyScalar(.83+.09*noise+.12*Math.sin(d*.31+s*.12)+.06*Math.sin(d*.94-s*.68)).toArray());
+   v.push(x,y,-s);uv.push(x/8,s/8);colors.push(...new T.Color(palette[surface(d)]).multiplyScalar(1.55+.09*noise+.12*Math.sin(d*.31+s*.12)+.06*Math.sin(d*.94-s*.68)).toArray());
    if(s<b&&d<86)idx.push(i,i+81,i+1,i+1,i+81,i+82);
    if(surface(d)==='GRASS'&&noise>-.35){
     const u=s+.85*noise,r=d+.45*Math.cos(s*d);
     poses.push(new T.Matrix4().makeRotationY(noise*6).scale(new T.Vector3(1,.85+noise*.45,1)).setPosition(baseX(u)-r,elevation(u,r)-.025,-u));
    }
   }
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.setIndex(idx);g.computeVertexNormals();
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.setIndex(idx);g.computeVertexNormals();
   const mesh=new T.Mesh(g,material);mesh.receiveShadow=true;world.scene.add(mesh);
   world.ground.add(world.physics.createCollider(R.ColliderDesc.trimesh(new Float32Array(v),new Uint32Array(idx))).handle);
   const clusters=new Map<number,T.Matrix4[]>();

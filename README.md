@@ -80,3 +80,11 @@ See the [release checklist](docs/RELEASE-CHECKLIST.md) and [test report](docs/PH
 Run `npm ci` and `npm run dev`. Use the garage arrows to choose the supplied VX-8 or original Ranger. Drag the scene to orbit, scroll to zoom and use Factory to restore the current car's colors. Choose Start Engine and press W to start the ferry clock. Hold R for one second to recover at a three-second cost.
 
 [Release status](docs/PHASE-5-RELEASE-CHECKLIST.md) and [model licensing](docs/PHASE-5-ASSET-PIPELINE.md) describe the remaining work. No Ferrari is included.
+
+## Coastal driving update
+
+The garage now offers the VX-8 and Ferrari 458 Italia. Select Body to change paint and Factory to restore the original finish. The Ferrari uses a locally bundled CC BY 4.0 model with attribution in [asset licenses](docs/ASSET-LICENSES.md).
+
+The world includes volumetric trees, mountain detail textures, projecting building facades and moving 3D taxis with physical colliders. The drivetrain uses speed-dependent wheel power, rolling resistance, surface grip and separate vehicle acceleration limits. The HUD displays metres per second converted to km/h. W accelerates, S brakes or reverses, A and D steer, Space drifts and Shift boosts.
+
+Run `npm run dev` to play. See [driving update notes](docs/COASTAL-DRIVING-UPDATE.md) for test results and remaining limitations.

@@ -35,10 +35,14 @@ export class Atmosphere {
     float sun=max(dot(d,sunDir),0.);
     col+=vec3(1.,.72,.39)*(pow(sun,110.)*.28+pow(sun,1600.)*2.);
     vec2 p=d.xz/(max(d.y,.015)+.19)*2.3;
-    float cloud=fbm(p+vec2(time*.012,0.));
+    vec2 drift=p+vec2(time*.012,0.);
+    float cloud=fbm(drift)*.82+.18*fbm(drift*3.8);
+    float lining=max(0.,fbm(drift+sunDir.xz*.08)-cloud);
+    col+=vec3(1.,.63,.27)*pow(sun,12.)*.32*(1.-storm);
     float bank=smoothstep(.04,.16,h)*(1.-smoothstep(.5,.85,h));
     float cover=smoothstep(.43-storm*.18,.74-storm*.08,cloud)*bank;
     vec3 cloudCol=mix(vec3(.62,.61,.56),vec3(.12,.17,.23),storm*.86+cloud*.12);
+    cloudCol+=vec3(1.,.84,.66)*lining*1.8*(1.-storm);
     col=mix(col,cloudCol,cover*.9);
     gl_FragColor=vec4(col,1.);
     ${finish}

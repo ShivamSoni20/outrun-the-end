@@ -40,3 +40,15 @@ Phase 4.1 meadow meshes, grass clusters, deck markings and collision proxies are
 ## Phase 5
 
 [Venice Sunset](https://polyhaven.com/a/venice_sunset) by Greg Zaal, [CC0](https://polyhaven.com/license). [Original 1K HDR](https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/venice_sunset_1k.hdr) stored at public/venice_sunset_1k.hdr. Ranger geometry is original project code. The Ferrari example is excluded pending license verification. See [asset notes](PHASE-5-ASSET-PIPELINE.md).
+
+## Ferrari 458 Italia
+
+"Ferrari 458 Italia" by vicent091036, distributed through the [Three.js example](https://threejs.org/examples/webgl_materials_car.html). [Original Sketchfab listing](https://sketchfab.com/models/57bf6cc56931426e87494f554df1dab6). [Three.js media license tracker](https://github.com/mrdoob/three.js/issues/23089) identifies the file as [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+The original [GLB](https://threejs.org/examples/models/gltf/ferrari.glb) is stored unchanged. The game changes material finishes, adds detachable rescue equipment and rigs the wheels at runtime. Ferrari names and marks belong to their respective owners. No endorsement is implied.
+
+## Terrain and decoding
+
+[Rock Face 03](https://polyhaven.com/a/rock_face_03) and [Grass Path 2](https://polyhaven.com/a/grass_path_2) are from Poly Haven under [CC0](https://polyhaven.com/license). The 1K diffuse maps are stored locally and used as detail multipliers.
+
+The Draco WebAssembly decoder and wrapper come from Three.js r182. The [Apache 2.0 license](../public/draco/LICENSE.txt) accompanies the files. The game generates the taxi, tree and building geometry locally.

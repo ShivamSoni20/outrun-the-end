@@ -1,0 +1,205 @@
+{
+  "quality": "high",
+  "name": "expressway-tunnel-1",
+  "first": "expressway",
+  "second": "tunnel",
+  "seed": 0,
+  "requestedPeople": [
+    "Maya",
+    "Sofia",
+    "Noah"
+  ],
+  "spend": "all",
+  "wallSeconds": 86.691,
+  "events": [
+    "choices {\"first\":null,\"second\":null}",
+    "100 km/h at 3.350 seconds",
+    "zone opening at 311",
+    "aboard Maya",
+    "choices {\"first\":\"expressway\",\"second\":null}",
+    "aboard Maya,Sofia",
+    "choices {\"first\":\"expressway\",\"second\":\"tunnel\"}",
+    "zone gate at 2362",
+    "aboard Maya,Sofia,Noah",
+    "zone turbo at 2861",
+    "choices {\"first\":\"expressway\",\"second\":\"tunnel\",\"service\":true}"
+  ],
+  "errors": [],
+  "state": {
+    "poseEpoch": 2,
+    "phase": "results",
+    "seconds": 96.0499999999625,
+    "hp": 70,
+    "route": "rails",
+    "mode": "full",
+    "seed": 0,
+    "choices": {
+      "first": "expressway",
+      "second": "tunnel",
+      "service": true
+    },
+    "zone": null,
+    "gate": "open",
+    "passengers": [
+      "Maya",
+      "Sofia",
+      "Noah"
+    ],
+    "boarding": {
+      "holding": null,
+      "elapsed": 0,
+      "lateral": -0.7439607000501831,
+      "s": 3400.721923828125,
+      "speed": 81.94036293287482
+    },
+    "parts": {
+      "doors": false,
+      "struts": true,
+      "battery": false,
+      "turbo": false
+    },
+    "record": {
+      "score": 31096,
+      "people": 3,
+      "intact": 1,
+      "seconds": 96.0499999999625,
+      "seed": 0,
+      "route": "expressway / tunnel / service lane"
+    },
+    "resources": {
+      "used": [
+        0,
+        1
+      ],
+      "wetGrip": 0.8
+    },
+    "turboTime": 0,
+    "distance": 0,
+    "doors": false,
+    "struts": true,
+    "progress": 3400.721923828125,
+    "wheels": [
+      {
+        "contact": true,
+        "normal": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        "lastTravel": -0.021975779533386253,
+        "lastAngle": -0.003096270518312309,
+        "travel": -0.021975779533386253,
+        "velocity": 0,
+        "spin": 9521.108386638527,
+        "previous": 9517.295658447187,
+        "angle": -0.003438459808502329,
+        "grip": 0.89,
+        "surface": "WET_ASPHALT"
+      },
+      {
+        "contact": true,
+        "normal": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        "lastTravel": -0.021975779533386253,
+        "lastAngle": 0,
+        "travel": -0.021975779533386253,
+        "velocity": 0,
+        "spin": 9521.108386638527,
+        "previous": 9517.295658447187,
+        "angle": 0,
+        "grip": 0.89,
+        "surface": "WET_ASPHALT"
+      },
+      {
+        "contact": true,
+        "normal": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        "lastTravel": -0.021975779533386253,
+        "lastAngle": -0.003096270518312309,
+        "travel": -0.021975779533386253,
+        "velocity": 0,
+        "spin": 9521.108386638527,
+        "previous": 9517.295658447187,
+        "angle": -0.003438459808502329,
+        "grip": 0.89,
+        "surface": "WET_ASPHALT"
+      },
+      {
+        "contact": true,
+        "normal": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        "lastTravel": -0.021975779533386253,
+        "lastAngle": 0,
+        "travel": -0.021975779533386253,
+        "velocity": 0,
+        "spin": 9521.108386638527,
+        "previous": 9517.295658447187,
+        "angle": 0,
+        "grip": 0.89,
+        "surface": "WET_ASPHALT"
+      }
+    ],
+    "radius": 0.35802330341348965,
+    "position": {
+      "x": -0.14217151701450348,
+      "y": 0.02197575569152832,
+      "z": -3400.721923828125
+    },
+    "speed": 81.94036293287482,
+    "steering": -0.5929432780899184,
+    "yaw": 0.03397676926759185,
+    "grounded": 4,
+    "traffic": [
+      {
+        "station": 67.43333333333254,
+        "visible": false,
+        "enabled": false
+      },
+      {
+        "station": 737.2000000000414,
+        "visible": false,
+        "enabled": false
+      },
+      {
+        "station": 1561.8000000000502,
+        "visible": false,
+        "enabled": false
+      },
+      {
+        "station": 2572.800000000125,
+        "visible": false,
+        "enabled": false
+      }
+    ],
+    "bodies": 414,
+    "colliders": 444,
+    "objects": 152,
+    "model": "Ferrari 458 Italia",
+    "dimensions": [
+      2.257124662399292,
+      1.2358923096603345,
+      4.533591027837247
+    ],
+    "drawCalls": 92,
+    "triangles": 459350,
+    "geometries": 304,
+    "textures": 45,
+    "storm": 0.9928164183078128,
+    "quality": "high",
+    "camera": "chase",
+    "avgFrameMs": 19.736557992965842,
+    "p95": 33.400001525878906,
+    "inputs": [
+      "KeyW"
+    ]
+  }
+}
