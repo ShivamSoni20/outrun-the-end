@@ -71,11 +71,10 @@ export class Run {
    if(zone==='gate'&&this.passengers.aboard.includes('Elias')){this.command({type:'gate',kind:'manual'});this.window=0;}
    }
   }
-  const hit=this.director.crossing(this.s,this.lateral-(pathX(this.s,this.choices)-baseX(this.s)),this.choices);
+  this.director.crossing(this.s,this.lateral-(pathX(this.s,this.choices)-baseX(this.s)),this.choices);
   if(this.s>3250&&!this.closedZones.has('arrival')&&this.passengers.aboard.length){
    this.closedZones.add('arrival');this.tell(this.passengers.aboard[0]+' · There’s the ferry. We made it.');
   }
-  if(hit>=0){const damage=this.hit(11,100+hit);if(damage)this.tell((this.passengers.aboard.length?this.passengers.aboard[0]+' · Hold on! ':'')+'Hazard impact · −'+Math.ceil(damage)+' HP');}
  }
  closedZones=new Set<string>();
  advance(realDt:number,progress:number){

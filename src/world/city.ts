@@ -1,3 +1,4 @@
+import {field} from './ground';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {World} from './world';
@@ -75,7 +76,7 @@ export class CityWorld {
    shader.vertexShader='uniform float coastWind;\n'+shader.vertexShader.replace('#include <begin_vertex>',
     '#include <begin_vertex>\n transformed.x += sin(coastWind*1.3 + instanceMatrix[3].z*.09 + position.y)*.055*max(position.y-5.5,0.);');
   };
-  for(let s=20;s<FINISH+80;s+=220)this.sector(s);
+  for(let s=20;s<FINISH+18;s+=220)this.sector(s);
   this.mountainRange(-620,0x62747c,1);this.mountainRange(500,0x57675e,2);
   this.waterRibbon(900,1410,()=>18,43,-.85);
   this.waterRibbon(930,1370,()=>65,46,-.85);
@@ -103,23 +104,23 @@ export class CityWorld {
   const geometries=new Map<string,T.BufferGeometry>();
   const box=(mat:T.Material,key:string,x:number,y:number,z:number,a:number,b:number,c:number,rot=0,color?:number)=>
    add(key,this.cube,mat,x,y,z,a,b,c,rot,color);
-  const end=Math.min(start+220,FINISH+80),palette=[0xb7c9d2,0xd5c3a9,0x91a9b5,0xd2ccc0];
+  const end=Math.min(start+220,FINISH+18),palette=[0xb7c9d2,0xd5c3a9,0x91a9b5,0xd2ccc0];
   for(let s=start;s<end;s+=18){
    const x=baseX(s),y=baseY(s),n=s+41;
    // Shore palms sit outside the carriageway, with a clear ocean view.
-   if(s<850||s>1450&&s<1650||s>2250&&s<2850||s>3300){
+   if(!field(s)&&(s<850||s>1450&&s<1650||s>2250&&s<2850||s>3300)){
     const px=x-10-rnd(n)*4,scale=.8+rnd(n+1)*.4;
     add('palm-trunk',this.palm.trunk,this.bark,px,y-.8,-s,scale,scale,scale,rnd(n)*6);
     add('palm-leaf',this.palm.leaf,this.leafMat,px,y-.8,-s,scale,scale,scale,rnd(n)*6);
    }
    // Bollards, reflective studs and service furniture.
-   box(this.steel,'steel',x-6.5,y+.7,-s,.13,1.4,.13);
-   box(this.light,'light',x-6.5,y+1.25,-s,.17,.16,.17);
+   if(!field(s))box(this.steel,'steel',x-6.5,y+.7,-s,.13,1.4,.13);
+   if(!field(s))box(this.light,'light',x-6.5,y+1.25,-s,.17,.16,.17);
    for(const side of [-1,1]){
     box(this.light,'light',x+side*5.65,y+.035,-s,.16,.055,.32);
     box(this.steel,'steel',x+side*4.8,y+.016,-s,.32,.022,.65);
    }
-   if((s-start)%36===0){
+   if(!field(s)&&(s-start)%36===0){
     box(this.steel,'steel',x-7,y+3.1,-s,.14,6.2,.14);
     box(this.steel,'steel',x-6.3,y+6.1,-s,1.5,.13,.16);
     box(this.light,'light',x-5.7,y+6,-s,.85,.08,.28);
@@ -306,11 +307,15 @@ export class CityWorld {
   matrices.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.castShadow=true;group.add(mesh);this.world.scene.add(group);
  }
  private harbour(){
-  const group=new T.Group(),s=3448;group.position.set(baseX(FINISH)-34,-4.5,-s);
+  const group=new T.Group(),s=3448;group.position.set(baseX(FINISH)-24,-4,-s);
   const hull=new T.Mesh(new T.BoxGeometry(59,4,13),this.steel);hull.position.y=2;group.add(hull);
   const stripe=new T.Mesh(new T.BoxGeometry(58,.42,13.1),this.concrete);stripe.position.y=2.4;group.add(stripe);
-  const bow=new T.Mesh(new T.CylinderGeometry(6.5,6.5,6,3),this.steel);
-  bow.rotation.z=Math.PI/2;bow.rotation.y=Math.PI/2;bow.position.set(29,1.5,0);group.add(bow);
+  const deckPaint=new T.Mesh(new T.BoxGeometry(10,.04,12),this.concrete);
+  deckPaint.position.set(24,4,0);group.add(deckPaint);
+  for(const side of [-1,1]){
+   const stripe=new T.Mesh(new T.BoxGeometry(.14,.04,11),this.light);
+   stripe.position.set(24+side*3.2,4.04,0);group.add(stripe);
+  }
   for(let deck=0;deck<3;deck++){
    const body=new T.Mesh(new T.BoxGeometry(42-deck*5,2.1,11-deck*.7),this.facade[0]);
    body.position.set(-3,5+deck*2.7,0);body.scale.y=1.2;group.add(body);
@@ -328,8 +333,11 @@ export class CityWorld {
    const boat=new T.Mesh(new T.CapsuleGeometry(.55,2.2,3,7),this.light);
    boat.rotation.z=Math.PI/2;boat.position.set(-18+i*7,4.3,side*6.2);group.add(boat);
   }
-  const ramp=new T.Mesh(new T.BoxGeometry(15,.3,4),this.concrete);
-  ramp.position.set(31,4.5,12);ramp.rotation.y=-.45;group.add(ramp);
+  const ramp=new T.Mesh(new T.BoxGeometry(9,.24,14),this.concrete);
+  ramp.geometry.translate(0,-.12,7);ramp.position.set(baseX(FINISH),0,-3441.5);ramp.name='Boarding ramp';this.world.scene.add(ramp);
+  for(const side of [-1,1]){
+   const lamp=new T.Mesh(new T.BoxGeometry(.18,.1,13),this.light);lamp.position.set(side*4.2,.05,7);ramp.add(lamp);
+  }
   // The ferry is static, so combine its fittings by material in local space.
   const batches=new Map<T.Material,T.Mesh[]>();
   for(const child of group.children)if(child instanceof T.Mesh&&!Array.isArray(child.material)){

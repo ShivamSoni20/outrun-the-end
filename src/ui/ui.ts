@@ -66,9 +66,10 @@ export function updateUI(run:Run,speed:number){
   if(warning)cue=warning.kind+' ahead';
   if(!run.battery&&!warning)cue='Navigation offline · follow roadside signs';
   const next=stops.find(p=>p.s>=run.s-8&&p.s-run.s<110&&!run.passengers.aboard.includes(p.name));
+  if(next&&run.passengers.aboard.length>=3)caption='Cabin full · all three seats occupied';
   if(next&&run.passengers.aboard.length<3){
    caption=next.name+' · '+next.benefit+' · stop and hold F';
-   if(Math.abs(next.s-run.s)<=8){toggle('rescue-prompt',true);text('rescue-text',next.name+' · '+next.role+' / '+next.benefit);(el('boarding') as HTMLMeterElement).value=run.passengers.elapsed;}
+   if(Math.hypot(next.s-run.s,next.x-run.lateral)<=8&&Math.abs(run.speed)<10/3.6){toggle('rescue-prompt',true);text('rescue-text',next.name+' · '+next.role+' / '+next.benefit);(el('boarding') as HTMLMeterElement).value=run.passengers.elapsed;}
   }
   for(let i=0;i<2;i++)if(!run.resources.used.has(i)&&Math.abs(supplyPosition(i,run.seed)-run.s)<60)caption='Supply ahead · repair left / grip right';
  }

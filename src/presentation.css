@@ -90,6 +90,6 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
 }
 
 #skip{position:fixed;right:4vw;bottom:6vh;z-index:20}
-.arrival #results{opacity:0;pointer-events:none}
+.arrival #results:not(.hidden){animation:none;opacity:0;pointer-events:none}
 .arrival #results:focus-within{opacity:1;pointer-events:auto}
 .route-cue{text-shadow:0 2px 5px #081522}

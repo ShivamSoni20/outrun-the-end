@@ -28,7 +28,8 @@ export class WorldEffects {
   this.marks=new T.Mesh(this.markGeo,new T.MeshBasicMaterial({color:0x242b2d,transparent:true,opacity:.48,depthWrite:false,side:T.DoubleSide}));
   this.marks.frustumCulled=false;scene.add(this.marks);
  }
- update(run:Run,pos:T.Vector3,yaw:number,dt:number,wet:number,drift:boolean,impact:number,reduced:boolean){
+ update(run:Run,pos:T.Vector3,yaw:number,dt:number,wet:number,drift:boolean,impact:number,reduced:boolean,soil=false){
+  (this.spray.material as T.MeshBasicMaterial).color.setHex(soil?0x917350:0xa5c1ce);
   this.clock+=dt;let n=0,d=0;
   for(let i=0;i<hazards.length;i++){
    const h=hazards[i],age=(run.s-h.s+18)/24;

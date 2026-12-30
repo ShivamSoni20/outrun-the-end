@@ -1,3 +1,4 @@
+import {field} from './ground';
 import * as T from 'three';
 import R from '@dimforge/rapier3d-compat';
 import {box} from '../vehicle/model';
@@ -5,7 +6,11 @@ import {roadX,roadY,routeX,heading} from '../core/rules';
 import {SurfaceLibrary,roadUV,facadeTexture} from '../rendering/materials';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
+import {buildGround,opening} from './ground';
 export class World {
+ ground=new Set<number>();
+ plantings:{plants:T.InstancedMesh,station:number,total:number}[]=[];
+ windTime=0;
  scene=new T.Scene();physics:R.World;surfaces=new SurfaceLibrary();
  rails=new T.Group();railBodies:R.RigidBody[]=[];debris=new T.Group();beacon=new T.Group();
  sun:T.DirectionalLight;
@@ -23,7 +28,7 @@ export class World {
    if(s<370||s>=378){
     for(const side of [-1,1]){
      const edge=box(this.scene,'Edge',[.13,.018,4],[x+side*5.35,y+.015,-s],pale);edge.rotation.y=heading(s);
-     if(!(s>315&&s<455&&side===1)){
+     if(!(side===-1&&opening(s))&&!(s>315&&s<455&&side===1)){
       const rail=box(this.scene,'Coastal barrier',[.25,.8,4.1],[x+side*6.1,y+.4,-s],concrete);
       rail.rotation.y=heading(s);this.fixedBox([.125,.4,2.05],rail.position,rail.rotation.y);
      }
@@ -56,7 +61,7 @@ export class World {
   const garageLight=new T.PointLight(0xb8def0,32,18);garageLight.position.set(0,3.6,-4);this.scene.add(garageLight);
   for(let s=280;s<470;s+=18)for(const bypass of [false,true])
    box(this.scene,'Overpass pier',[1.3,8,2],[routeX(s,bypass),roadY(s)-4,-s],concrete);
-  for(let s=35;s<620;s+=32){
+  for(let s=35;s<620;s+=32){if(field(s))continue;
    const x=roadX(s),y=roadY(s);
    box(this.scene,'Lamp post',[.16,7,.16],[x-6.8,3.5+y,-s],dark);
    box(this.scene,'Lamp arm',[2,.12,.12],[x-5.9,7+y,-s],dark);
@@ -77,7 +82,7 @@ export class World {
   const facade=new T.MeshStandardMaterial({map:facadeTexture(1),roughness:.65});
   for(let i=0;i<5;i++)box(this.debris,'Facade panel',[2.1,2.2,.28],
    [roadX(110)+12+i%2,13+i*1.9,-110+(i-2)*1.5],facade);
-  this.mergeStatic();
+  this.mergeStatic();buildGround(this);
  }
  private mergeStatic(){
   const batches=new Map<T.Material,T.Mesh[]>();
@@ -136,7 +141,13 @@ export class World {
    p.rotation.set(t*Math.PI/2,0,t*(i%2?1:-1)*.45);
   });
  }
- update(s:number,dt:number){
+ update(s:number,dt:number,low=false,reduced=false){
+  if(!reduced)this.windTime+=dt*1.5;
+  for(const {plants,station,total} of this.plantings){
+   const distance=Math.abs(station-s);
+   plants.visible=distance<(low?85:135);
+   plants.count=Math.floor(total*(low?.55:1)*(1-T.MathUtils.smoothstep(distance,40,low?85:135)));
+  }
   this.updateDebris(s);
   this.sun.position.set(roadX(s)-60,90,-s-60);this.sun.target.position.set(roadX(s),0,-s);
  }

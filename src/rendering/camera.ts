@@ -13,6 +13,7 @@ export class CameraRig {
  private previousPhase='';private lastCar=new T.Vector3();private orbit=0;private landing=0;
  private resultAge=0;private resultStart=new T.Vector3();
  constructor(readonly camera:T.PerspectiveCamera,private world:World){}
+ get elapsed(){return this.resultAge;}
  get arriving(){return this.resultAge<9;}
  skip(){this.resultAge=9;}
  sensitivity=1;
@@ -32,7 +33,7 @@ export class CameraRig {
    // Offset the subject into the right half of the garage composition.
    this.aim.copy(pos);this.aim.y+=.78;
    if(run.phase==='results'&&run.record){
-    if(this.previousPhase!=='results'){this.resultAge=0;this.resultStart.copy(this.camera.position);}
+    if(this.previousPhase!=='results'){this.resultAge=0;this.resultStart.copy(this.camera.position);if(this.resultStart.distanceTo(pos)>25)this.resultStart.copy(pos).add(new T.Vector3(0,3,8));}
     this.resultAge+=dt;
     const t=T.MathUtils.smoothstep(this.resultAge,0,9);
     if(!reduced&&t<1){
@@ -42,7 +43,7 @@ export class CameraRig {
      this.aim.addScaledVector(this.forward,Math.sin(t*Math.PI)*12).addScaledVector(this.right,-t*2);
     }
    }
-   if(run.phase==='garage'){
+   if(run.phase==='garage'||run.phase==='results'&&(!this.arriving||reduced)){
     this.rayDir.subVectors(this.aim,this.desired).normalize();
     this.right.crossVectors(this.rayDir,this.up).normalize();this.aim.addScaledVector(this.right,-1.55);
    }

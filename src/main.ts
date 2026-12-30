@@ -1,3 +1,5 @@
+import {baseX} from './world/routes';
+import {rigWheels} from './vehicle/wheels';
 import './style.css';
 import './presentation.css';
 import * as T from 'three';
@@ -50,13 +52,14 @@ async function boot(){
  const camera=new T.PerspectiveCamera(60,1,.12,1650),rig=new CameraRig(camera,world);
  const quality=new QualityManager(renderer,world.sun);
  let run=new Run('full'),savedRun:Run|null=null,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,shake=.5;
- let epoch=0,scale=1;let accumulator=0,simAccumulator=0,last=performance.now(),wheelSpin=0,railAge=0,frame=0,fxTime=0;
+ let epoch=0,scale=1;let accumulator=0,simAccumulator=0,last=performance.now(),railAge=0,frame=0,fxTime=0;
  let stopped=false,skidTime=0,lastPassengers=0,lastResult=false,lastCountdown=30,impact=0,storm=0,perfVisible=false;
  const heardHazards=new Set<number>();
  let frameAverage=16.7,perfAge=0,frameIndex=0;
  const frameTimes=new Float32Array(120);
- const wheelNames=['Wheel_FL','Wheel_FR','Wheel_RL','Wheel_RR'];
- const wheelRotations=new Map(wheelNames.map(n=>[n,car.getObjectByName(n)!.rotation.clone()]));
+ const ramp=world.scene.getObjectByName('Boarding ramp')!;
+ let debug:T.LineSegments|undefined;
+ const wheelRig=rigWheels(car);chassis.radius=wheelRig[0].radius;
  try{
   const settings=JSON.parse(localStorage.getItem('outrun.settings.v1')??'{}');
   sound.muted=settings.muted===true;sound.volume=T.MathUtils.clamp(settings.volume??.7,0,1);
@@ -89,7 +92,7 @@ async function boot(){
  el('start').onclick=()=>{run.start();sound.start();input.clear();el('caption').textContent='W / ↑ to accelerate · Hold R to recover (−3 s)';};
  const restart=(seed=run.seed)=>{
   release.clear();deployment.clear();world.reset();expedition.reset();atmosphere.reset();roadFX.reset();rig.reset();
-  run=new Run('full',seed);savedRun=null;chassis.reset();input.clear();wheelSpin=railAge=fxTime=skidTime=impact=0;
+  run=new Run('full',seed);savedRun=null;chassis.reset();input.clear();railAge=fxTime=skidTime=impact=0;
   accumulator=simAccumulator=0;lastPassengers=0;lastResult=false;lastCountdown=30;
   heardHazards.clear();
   car.visible=true;cleanCar.visible=false;cameraLabel();el('compare-car').textContent='COMPARE CLEAN VX-8';
@@ -99,8 +102,8 @@ async function boot(){
  document.querySelectorAll<HTMLButtonElement>('.retry').forEach(b=>b.onclick=()=>restart());
  el('new-route').onclick=()=>restart((run.seed+1)%3);el('cycle-route').onclick=()=>restart((run.seed+1)%3);
  window.addEventListener('blur',pause);
- const visibility=()=>{if(document.hidden)pause();};document.addEventListener('visibilitychange',visibility);
- window.addEventListener('pagehide',()=>dispose(),{once:true});
+ const visibility=()=>{if(document.hidden)pause();else last=performance.now();};document.addEventListener('visibilitychange',visibility);
+ window.addEventListener('pagehide',e=>{if(e.persisted)pause();else dispose();});
 
  function visual(dt:number,alpha:number){
   const active=run.phase==='driving',step=active?dt:0;fxTime+=step;
@@ -108,13 +111,20 @@ async function boot(){
   car.position.lerpVectors(chassis.previous,chassis.current,alpha);const delta=chassis.yaw-chassis.previousYaw;
   car.rotation.y=chassis.previousYaw+alpha*Math.atan2(Math.sin(delta),Math.cos(delta));
   car.rotation.z=reduced?0:-chassis.steering*Math.min(Math.abs(chassis.speed)*.002,.035);
+  const arrivalTime=run.record?(reduced?9:rig.elapsed):0;
+  ramp.rotation.x=-1.1*T.MathUtils.smoothstep(arrivalTime,6,9);
+  if(run.record){
+   const u=T.MathUtils.smoothstep(arrivalTime,0,5.8);
+   car.position.lerp(new T.Vector3(baseX(3400),.02,-3447),u);
+   car.rotation.y*=1-u;
+  }
   cleanCar.position.copy(car.position);cleanCar.quaternion.copy(car.quaternion);
   car.visible=!(run.phase==='results'&&rig.compare);cleanCar.visible=!car.visible;
-  wheelSpin=T.MathUtils.lerp(chassis.previousSpin,chassis.spin,alpha);
-  for(const n of wheelNames){
-   const w=car.getObjectByName(n)!;w.rotation.copy(wheelRotations.get(n)!);w.rotateX(wheelSpin);
-   if(n.startsWith('Wheel_F'))w.rotateY(chassis.steering*.3);
-  }
+  car.rotation.order='YXZ';car.rotation.x=reduced?0:chassis.pitch;
+  wheelRig.forEach((rig,i)=>{
+   const w=chassis.wheels[i];
+   rig.update(w.angle,T.MathUtils.lerp(w.previous,w.spin,alpha)+47*T.MathUtils.smoothstep(arrivalTime,0,5.8)/rig.radius,w.travel+car.rotation.x*rig.rest.z-car.rotation.z*rig.rest.x);
+  });
   for(const n of ['Door_L','Door_R'])car.getObjectByName(n)!.visible=run.doors;
   for(const n of ['Strut_L','Strut_R'])car.getObjectByName(n)!.visible=run.struts;
   car.getObjectByName('Battery')!.visible=run.battery;car.getObjectByName('Turbo')!.visible=run.turbo;
@@ -128,18 +138,31 @@ async function boot(){
   }
   release.update(step);deployment.update(step*(run.window>0?.4:1));
   if(world.rails.children.length){railAge=Math.min(1,railAge+step*1.2);world.rails.children.forEach(o=>o.scale.z=railAge);}
-  const s=-car.position.z;world.update(s,step);expedition.update(run,step,reduced,quality.low);
+  const s=-car.position.z;world.update(s,step,quality.low,reduced);expedition.update(run,step,reduced,quality.low);
   storm=atmosphere.update(run,car.position,reduced,()=>sound.effect('thunder'),quality.low);
   world.surfaces.wet(storm);city.update(s,fxTime,reduced,quality.low);
-  shadow.update(car.position,chassis.yaw,roadY(s));
-  const wet=Math.max(storm,run.choices.first==='flooded'&&s>850&&s<1450?.7:0);
-  roadFX.update(run,car.position,chassis.yaw,step,wet,input.down('Space'),impact,reduced);impact=0;
+  shadow.update(car.position,car.rotation.y,chassis.grip<.8?car.position.y-.02:roadY(s));
+  const wet=Math.max(chassis.grip<.8?.55:0,storm,run.choices.first==='flooded'&&s>850&&s<1450?.7:0);
+  roadFX.update(run,car.position,chassis.yaw,step,wet,input.down('Space'),impact,reduced,chassis.grip<.8);impact=0;
   rig.update(dt,run,car,chassis,reduced,shake);
   if(run.passengers.aboard.length>lastPassengers){sound.effect('rescue');lastPassengers=run.passengers.aboard.length;}
   if(active&&run.seconds<=lastCountdown&&run.seconds>0){sound.effect('countdown');lastCountdown=Math.max(0,lastCountdown-10);}
   if(run.phase==='results'&&!lastResult){sound.effect(run.record?'horn':'failure');lastResult=true;}
   if(run.record&&savedRun!==run){savedRun=run;try{saveRecord(localStorage,run.record);}catch{}showRecords();}
-  sound.update(chassis.speed,active,input.down('KeyW','ArrowUp')?1:0,storm,run.turboTime>0);
+  sound.update(chassis.speed,active,input.down('KeyW','ArrowUp')?1:0,storm,run.turboTime>0,1-chassis.grip);
+  if(import.meta.env.DEV){
+   if(input.take('F4')){
+    if(!debug){
+     debug=new T.LineSegments(new T.BufferGeometry(),new T.LineBasicMaterial({color:0x57ffac,depthTest:false}));
+     debug.frustumCulled=false;debug.renderOrder=100;debug.visible=false;world.scene.add(debug);
+    }
+    debug.visible=!debug.visible;
+   }
+   if(debug?.visible){
+    const lines=world.physics.debugRender();debug.geometry.dispose();
+    debug.geometry=new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(lines.vertices,3));
+   }
+  }
   updateUI(run,chassis.speed);
   const arrival=!!run.record&&!reduced&&rig.arriving;
   el('skip').classList.toggle('hidden',!arrival);document.body.classList.toggle('arrival',arrival);
@@ -203,12 +226,12 @@ async function boot(){
   window.removeEventListener('blur',pause);document.removeEventListener('visibilitychange',visibility);
   release.clear();deployment.clear();atmosphere.dispose();world.dispose();environment.dispose();renderer.dispose();
  }
- const diagnostics=()=>({phase:run.phase,seconds:run.seconds,hp:run.hp,route:run.route,mode:run.mode,seed:run.seed,
+ const diagnostics=()=>({poseEpoch:chassis.epoch,phase:run.phase,seconds:run.seconds,hp:run.hp,route:run.route,mode:run.mode,seed:run.seed,
   choices:run.choices,zone:run.zone,gate:run.gate,passengers:run.passengers.aboard,
   boarding:{holding:run.passengers.holding,elapsed:run.passengers.elapsed,lateral:run.lateral,s:run.s,speed:run.speed},
   parts:run.inventory.flags,record:run.record,resources:{used:[...run.resources.used],wetGrip:run.resources.wetGrip},
   turboTime:run.turboTime,distance:run.distance,doors:run.doors,struts:run.struts,progress:run.progress,
-  position:chassis.body.translation(),speed:chassis.speed,steering:chassis.steering,yaw:chassis.yaw,grounded:chassis.grounded,
+  wheels:chassis.wheels,radius:chassis.radius,position:chassis.body.translation(),speed:chassis.speed,steering:chassis.steering,yaw:chassis.yaw,grounded:chassis.grounded,
   bodies:world.physics.bodies.len(),colliders:world.physics.colliders.len(),objects:world.scene.children.length,
   model:loaded.label,dimensions:loaded.size,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
   geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,storm,quality:quality.preset,camera:rig.mode,
@@ -216,6 +239,14 @@ async function boot(){
   inputs:[...input.keys,...input.pointers.values()]});
  // Mutating fixtures remain absent from production builds.
  Object.assign(window,{outrun:{snapshot:diagnostics,...(import.meta.env.MODE==='test'?{
+  inspectWheel:(speed:number,sign:number,side:boolean)=>{
+   rig.garageView=2;
+   const wheel=wheelRig[0];wheel.update(sign*.3,speed/3.6/wheel.radius,0);
+   const centre=wheel.suspension.getWorldPosition(new T.Vector3());
+   camera.position.copy(centre).add(new T.Vector3(-1.55,.28,side?0:-1.4));
+   camera.lookAt(centre);renderer.render(world.scene,camera);
+   return renderer.domElement.toDataURL('image/jpeg',.9);
+  },
   fixture:(s:number)=>{if(run.mode!=='opening')run=new Run('opening');run.start();run.throttle();chassis.reset(s);run.progress=s;},
   fullFixture:(s:number,seed=0)=>{run=new Run('full',seed);run.start();run.throttle();
    if(s>=450){run.decision=true;run.decided=true;run.route='bypass';}

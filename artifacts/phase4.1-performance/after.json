@@ -1,0 +1,298 @@
+[
+  {
+    "width": 1920,
+    "height": 1080,
+    "quality": "auto",
+    "timing": {
+      "frames": 519,
+      "elapsedMs": 12016.1,
+      "fps": 43.192050665357314,
+      "median": 16.700000000000728,
+      "p99": 50.30000000000291,
+      "over33": 161,
+      "over50": 13,
+      "p95Ms": 33.80000000000291,
+      "maxMs": 116.60000000000036,
+      "heapBytes": 39630075
+    },
+    "snapshot": {
+      "poseEpoch": 3,
+      "phase": "driving",
+      "seconds": 164.74999999999025,
+      "hp": 100,
+      "route": "undecided",
+      "mode": "full",
+      "seed": 0,
+      "choices": {
+        "first": null,
+        "second": null
+      },
+      "zone": null,
+      "gate": "pending",
+      "passengers": [],
+      "boarding": {
+        "holding": null,
+        "elapsed": 0,
+        "lateral": -10.913085157611443,
+        "s": 237.67333984375,
+        "speed": 1.6535170078277588
+      },
+      "parts": {
+        "doors": true,
+        "struts": true,
+        "battery": true,
+        "turbo": true
+      },
+      "record": null,
+      "resources": {
+        "used": [],
+        "wetGrip": 0.8
+      },
+      "turboTime": 0,
+      "distance": 3181.0353974824106,
+      "doors": true,
+      "struts": true,
+      "progress": 259.7087707519531,
+      "wheels": [
+        {
+          "contact": true,
+          "normal": {
+            "x": -0.04153593257069588,
+            "y": 0.9986411929130554,
+            "z": -0.03147181496024132
+          },
+          "travel": -0.12,
+          "velocity": 0,
+          "spin": 0.5984657764242295,
+          "previous": 0.5263479198449276,
+          "angle": 0,
+          "grip": 0.74,
+          "surface": "GRASS"
+        },
+        {
+          "contact": true,
+          "normal": {
+            "x": -0.030232418328523636,
+            "y": 0.9989902377128601,
+            "z": -0.033234722912311554
+          },
+          "travel": -0.030967736244201682,
+          "velocity": 0.15705227851867676,
+          "spin": 0.5984657764242295,
+          "previous": 0.5263479198449276,
+          "angle": 0,
+          "grip": 0.74,
+          "surface": "GRASS"
+        },
+        {
+          "contact": true,
+          "normal": {
+            "x": -0.04793064296245575,
+            "y": 0.9984922409057617,
+            "z": -0.026755155995488167
+          },
+          "travel": -0.04906078577041628,
+          "velocity": 0.1677417755126953,
+          "spin": 0.5984657764242295,
+          "previous": 0.5263479198449276,
+          "angle": 0,
+          "grip": 0.74,
+          "surface": "GRASS"
+        },
+        {
+          "contact": true,
+          "normal": {
+            "x": -0.0542488619685173,
+            "y": 0.9980405569076538,
+            "z": -0.031179577112197876
+          },
+          "travel": 0.029930150508880593,
+          "velocity": 0.16039609909057617,
+          "spin": 0.5984657764242295,
+          "previous": 0.5263479198449276,
+          "angle": 0,
+          "grip": 0.74,
+          "surface": "GRASS"
+        }
+      ],
+      "radius": 0.3799999952316284,
+      "position": {
+        "x": 0,
+        "y": -0.17222091555595398,
+        "z": -237.70074462890625
+      },
+      "speed": 1.6478941440582275,
+      "steering": 0,
+      "yaw": 0,
+      "grounded": 4,
+      "bodies": 223,
+      "colliders": 253,
+      "objects": 122,
+      "model": "VX8 • supplied GLB",
+      "dimensions": [
+        1.899999976158142,
+        1.4500000476837158,
+        4.5
+      ],
+      "drawCalls": 135,
+      "triangles": 297320,
+      "geometries": 130,
+      "textures": 27,
+      "storm": 0,
+      "quality": "auto",
+      "camera": "chase",
+      "avgFrameMs": 22.535843676406987,
+      "p95": 33.5,
+      "inputs": []
+    },
+    "errors": []
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "quality": "low",
+    "timing": {
+      "frames": 653,
+      "elapsedMs": 12016.100000000002,
+      "fps": 54.34375546142258,
+      "median": 16.69999999999891,
+      "p99": 50.100000000000364,
+      "over33": 50,
+      "over50": 8,
+      "p95Ms": 33.29999999999927,
+      "maxMs": 68.20000000000073,
+      "heapBytes": 33938364
+    },
+    "snapshot": {
+      "poseEpoch": 3,
+      "phase": "driving",
+      "seconds": 164.7999999999903,
+      "hp": 100,
+      "route": "undecided",
+      "mode": "full",
+      "seed": 0,
+      "choices": {
+        "first": null,
+        "second": null
+      },
+      "zone": null,
+      "gate": "pending",
+      "passengers": [],
+      "boarding": {
+        "holding": null,
+        "elapsed": 0,
+        "lateral": -10.90459397395252,
+        "s": 237.5928955078125,
+        "speed": 1.2413254976272583
+      },
+      "parts": {
+        "doors": true,
+        "struts": true,
+        "battery": true,
+        "turbo": true
+      },
+      "record": null,
+      "resources": {
+        "used": [],
+        "wetGrip": 0.8
+      },
+      "turboTime": 0,
+      "distance": 3181.0353974824106,
+      "doors": true,
+      "struts": true,
+      "progress": 259.7087707519531,
+      "wheels": [
+        {
+          "contact": true,
+          "normal": {
+            "x": -0.04153593257069588,
+            "y": 0.9986411929130554,
+            "z": -0.03147181496024132
+          },
+          "travel": -0.12,
+          "velocity": 0,
+          "spin": 0.38130911251506194,
+          "previous": 0.31465229630033964,
+          "angle": 0,
+          "grip": 0.74,
+          "surface": "GRASS"
+        },
+        {
+          "contact": true,
+          "normal": {
+            "x": -0.030232418328523636,
+            "y": 0.9989902377128601,
+            "z": -0.033234722912311554
+          },
+          "travel": -0.03888657093048098,
+          "velocity": 0.16027450561523438,
+          "spin": 0.38130911251506194,
+          "previous": 0.31465229630033964,
+          "angle": 0,
+          "grip": 0.74,
+          "surface": "GRASS"
+        },
+        {
+          "contact": true,
+          "normal": {
+            "x": -0.04793064296245575,
+            "y": 0.9984922409057617,
+            "z": -0.026755155995488167
+          },
+          "travel": -0.05750032663345339,
+          "velocity": 0.1692366600036621,
+          "spin": 0.38130911251506194,
+          "previous": 0.31465229630033964,
+          "angle": 0,
+          "grip": 0.74,
+          "surface": "GRASS"
+        },
+        {
+          "contact": true,
+          "normal": {
+            "x": -0.0542488619685173,
+            "y": 0.9980405569076538,
+            "z": -0.031179577112197876
+          },
+          "travel": 0.021848237514495827,
+          "velocity": 0.1630854606628418,
+          "spin": 0.38130911251506194,
+          "previous": 0.31465229630033964,
+          "angle": 0,
+          "grip": 0.74,
+          "surface": "GRASS"
+        }
+      ],
+      "radius": 0.3799999952316284,
+      "position": {
+        "x": 0,
+        "y": -0.16165870428085327,
+        "z": -237.61822509765625
+      },
+      "speed": 1.3805888891220093,
+      "steering": 0,
+      "yaw": 0,
+      "grounded": 4,
+      "bodies": 223,
+      "colliders": 253,
+      "objects": 122,
+      "model": "VX8 • supplied GLB",
+      "dimensions": [
+        1.899999976158142,
+        1.4500000476837158,
+        4.5
+      ],
+      "drawCalls": 135,
+      "triangles": 297540,
+      "geometries": 130,
+      "textures": 27,
+      "storm": 0,
+      "quality": "low",
+      "camera": "chase",
+      "avgFrameMs": 17.928638023729786,
+      "p95": 33.29999923706055,
+      "inputs": []
+    },
+    "errors": []
+  }
+]

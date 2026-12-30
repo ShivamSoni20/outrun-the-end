@@ -33,7 +33,7 @@ export class Sound {
   src.connect(f).connect(g).connect(this.buses!.environment);src.start();this.sources.push(src);return g;
  }
  applyVolume(){if(this.ctx&&this.master)this.master.gain.setTargetAtTime(this.muted?0:this.volume,this.ctx.currentTime,.08);}
- update(speed:number,active:boolean,throttle=0,storm=0,boost=false){
+ update(speed:number,active:boolean,throttle=0,storm=0,boost=false,loose=0){
   if(!this.ctx||!this.motor||!this.harmonic||!this.motorGain||!this.filter)return;
   const t=this.ctx.currentTime,v=Math.abs(speed),gear=Math.min(5,Math.floor(v/10));
   if(active&&this.lastActive&&gear>this.gear)this.effect('gear');this.gear=gear;this.lastActive=active;
@@ -42,7 +42,7 @@ export class Sound {
   this.filter.frequency.setTargetAtTime(180+v*11+throttle*110,t,.12);
   this.motorGain.gain.setTargetAtTime(active?.018+throttle*.018:0,t,.12);
   this.wind?.gain.setTargetAtTime(active?Math.min(.08,v*.001+storm*.018):0,t,.3);
-  this.rain?.gain.setTargetAtTime(active?storm*.045:0,t,.5);this.applyVolume();
+  this.rain?.gain.setTargetAtTime(active?storm*.045+Math.min(v/22,1)*loose*.1:0,t,.5);this.applyVolume();
  }
  effect(kind:SoundEffect){
   if(!this.ctx||!this.buses||!this.noise||this.muted)return;

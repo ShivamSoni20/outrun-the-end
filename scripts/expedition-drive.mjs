@@ -57,6 +57,10 @@ try{
    else if(d<=7&&d>=-7&&v<2.5){gas=false;board=true;}
    else if(d<14&&v>2.5){brake=true;gas=false;}
    if(d<7&&d>0&&v<=1.1){gas=false;board=true;}
+   // Keep creeping until inside the circular boarding area, including lateral error.
+   if(board&&Math.hypot(d,state.boarding.lateral+3)>7.95){
+    board=false;gas=d>0&&v<1.5;brake=d<0&&v<1.5;
+   }
   }
   await key('w',gas);await key('s',brake);await key('f',board);
   for(const [label,at] of [['first-fork',820],['district-one',1150],['second-fork',1620],['district-two',1850],['gate',2400],['bridge',2900],['harbour',3330]]){
@@ -71,7 +75,7 @@ try{
  // Allow the result panel and camera transition to settle for visual evidence.
  await page.waitForTimeout(1200);
  await page.screenshot({path:output+'/'+name+'-result.jpg',type:'jpeg',quality:85});
- await page.waitForTimeout(2600);
+ await page.waitForTimeout(9100);
  await page.screenshot({path:output+'/'+name+'-ending.jpg',type:'jpeg',quality:85});
  const report={quality:args.quality??"low",name,first,second,seed,requestedPeople:people,spend,wallSeconds,events,errors,state};
  fs.writeFileSync(output+'/'+name+'-trace.json',JSON.stringify(trace,null,2));

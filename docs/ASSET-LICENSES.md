@@ -35,3 +35,4 @@ The supplied model is used as provided. Runtime material adjustments do not modi
 Exact versions and transitive dependencies are recorded in `package-lock.json`. Upstream license texts are included in the installed packages. The earlier [asset manifest](LICENSE-MANIFEST.md) remains available.
 
 Phase 4 adds locally generated streetscape geometry, surface variation, passenger details and a synthesized ferry horn. No external artwork or recordings were added. Publication rights for the supplied VX-8 still require confirmation.
+Phase 4.1 meadow meshes, grass clusters, deck markings and collision proxies are original procedural work. No third-party art was added. VX-8 publication rights remain unconfirmed.

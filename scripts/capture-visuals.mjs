@@ -3,7 +3,7 @@ import fs from 'node:fs';
 
 // Test-mode scene inspection. Teleports are for visual inspection only.
 const phase=process.argv[2]??'baseline',url=process.argv[3]??'http://127.0.0.1:5174';
-const folder='artifacts/'+(phase.startsWith('phase4')?'phase4':'phase3')+'-screenshots/'+phase;
+const folder='artifacts/'+(phase.startsWith('phase4.1')?'phase4.1':phase.startsWith('phase4')?'phase4':'phase3')+'-screenshots/'+phase;
 fs.mkdirSync(folder,{recursive:true});
 const browser=await chromium.launch({channel:'chrome',headless:true});
 const results=[];
@@ -70,7 +70,7 @@ try {
    await page.evaluate(()=>window.outrun.set({seconds:0}));await page.waitForTimeout(500);await shot('failure');
    await page.evaluate(()=>{window.outrun.fullFixture(3400);window.outrun.set({phase:'results',result:'Solo crossing',
     record:{score:4040,people:0,intact:4,seconds:40,seed:0,route:'expressway / tunnel'}});});
-   await page.waitForTimeout(500);await shot('victory');
+   await page.waitForTimeout(500);await shot('victory');await page.waitForTimeout(5800);await shot('boarding');await page.waitForTimeout(3500);await shot('ending');
   }
   if(w===844){await page.getByRole('button',{name:'START ENGINE'}).click();await page.keyboard.down('w');await page.waitForTimeout(600);await shot('mobile-controls');await page.keyboard.up('w');}
   results.push({resolution:[w,h],initial,errors});await context.close();

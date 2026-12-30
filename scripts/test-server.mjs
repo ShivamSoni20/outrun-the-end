@@ -1,6 +1,6 @@
 import {createServer} from 'vite';
 export default async function setup(){
- const server=await createServer({mode:'test',server:{host:'127.0.0.1',port:5193,strictPort:true}});
+ const server=await createServer({mode:'test',server:{host:'127.0.0.1',watch:null,hmr:false,port:5197,strictPort:true}});
  await server.listen();
  return async()=>{await server.close()};
 }

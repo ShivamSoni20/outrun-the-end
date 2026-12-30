@@ -1,0 +1,158 @@
+{
+  "quality": "low",
+  "name": "expressway-coast-0",
+  "first": "expressway",
+  "second": "coast",
+  "seed": 0,
+  "requestedPeople": [],
+  "spend": "none",
+  "wallSeconds": 136.044,
+  "events": [
+    "choices {\"first\":null,\"second\":null}",
+    "zone opening at 310",
+    "choices {\"first\":\"expressway\",\"second\":null}",
+    "choices {\"first\":\"expressway\",\"second\":\"coast\"}",
+    "zone gate at 2361",
+    "zone turbo at 2861"
+  ],
+  "errors": [],
+  "state": {
+    "poseEpoch": 2,
+    "phase": "results",
+    "seconds": 46.89999999996529,
+    "hp": 100,
+    "route": "bypass",
+    "mode": "full",
+    "seed": 0,
+    "choices": {
+      "first": "expressway",
+      "second": "coast"
+    },
+    "zone": null,
+    "gate": "bypass",
+    "passengers": [],
+    "boarding": {
+      "holding": null,
+      "elapsed": 0,
+      "lateral": -0.32163140445359395,
+      "s": 3400.32861328125,
+      "speed": 23.88102314606789
+    },
+    "parts": {
+      "doors": true,
+      "struts": true,
+      "battery": true,
+      "turbo": true
+    },
+    "record": {
+      "score": 4046,
+      "people": 0,
+      "intact": 4,
+      "seconds": 46.89999999996529,
+      "seed": 0,
+      "route": "expressway / coast"
+    },
+    "resources": {
+      "used": [],
+      "wetGrip": 0.8
+    },
+    "turboTime": 0,
+    "distance": 0,
+    "doors": true,
+    "struts": true,
+    "progress": 3400.32861328125,
+    "wheels": [
+      {
+        "contact": true,
+        "normal": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        "travel": -0.02197464704513552,
+        "velocity": 0,
+        "spin": 9038.11807206263,
+        "previous": 9037.069018291028,
+        "angle": 1.039172822490412e-15,
+        "grip": 0.89,
+        "surface": "WET_ASPHALT"
+      },
+      {
+        "contact": true,
+        "normal": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        "travel": -0.02197464704513552,
+        "velocity": 0,
+        "spin": 9038.11807206263,
+        "previous": 9037.069018291028,
+        "angle": 0,
+        "grip": 0.89,
+        "surface": "WET_ASPHALT"
+      },
+      {
+        "contact": true,
+        "normal": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        "travel": -0.02197464704513552,
+        "velocity": 0,
+        "spin": 9038.11807206263,
+        "previous": 9037.069018291028,
+        "angle": 1.039172822490412e-15,
+        "grip": 0.89,
+        "surface": "WET_ASPHALT"
+      },
+      {
+        "contact": true,
+        "normal": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        "travel": -0.02197464704513552,
+        "velocity": 0,
+        "spin": 9038.11807206263,
+        "previous": 9037.069018291028,
+        "angle": 0,
+        "grip": 0.89,
+        "surface": "WET_ASPHALT"
+      }
+    ],
+    "radius": 0.3799999952316284,
+    "position": {
+      "x": 0.29137545824050903,
+      "y": 0.021974563598632812,
+      "z": -3400.32861328125
+    },
+    "speed": 23.88102314606789,
+    "steering": 3.463909408301373e-15,
+    "yaw": 0.03190585361171653,
+    "grounded": 4,
+    "bodies": 223,
+    "colliders": 253,
+    "objects": 143,
+    "model": "VX8 • supplied GLB",
+    "dimensions": [
+      1.899999976158142,
+      1.4500000476837158,
+      4.5
+    ],
+    "drawCalls": 106,
+    "triangles": 104904,
+    "geometries": 211,
+    "textures": 40,
+    "storm": 0.9927802695567637,
+    "quality": "low",
+    "camera": "chase",
+    "avgFrameMs": 16.758481277916708,
+    "p95": 16.899999618530273,
+    "inputs": [
+      "KeyW"
+    ]
+  }
+}

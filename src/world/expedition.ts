@@ -1,3 +1,4 @@
+import {opening} from './ground';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import R from '@dimforge/rapier3d-compat';
@@ -19,6 +20,8 @@ export class ExpeditionWorld {
  private chunks:Chunk[]=[];
  private gateBody:R.RigidBody;private gate=new T.Group();
  private serviceBody:R.RigidBody;private serviceGate=new T.Group();
+ private solids:R.RigidBody[]=[];
+ private rubble:{body:R.RigidBody,mesh:T.Mesh,active:boolean}[]=[];
  private hazards:T.Group[]=[];private stops:T.Group[]=[];private supplies:T.Group[]=[];
  private people:T.Group[]=[];
  private fractures=new Map<number,Fracture>();
@@ -134,6 +137,14 @@ export class ExpeditionWorld {
     concrete.frustumCulled=glass.frustumCulled=false;pieces.add(concrete,glass);
     this.fractures.set(i,{group:pieces,concrete,glass});
    }
+   const body=world.physics.createRigidBody(R.RigidBodyDesc.kinematicPositionBased().setEnabled(false));
+   const container=h.kind.includes('container');
+   world.physics.createCollider(R.ColliderDesc.cuboid(container?1.24:.84,container?1.3:.65,container?2.5:1).setTranslation(0,container?1.3:.65,0),body);
+   this.solids.push(body);
+   const piece=world.physics.createRigidBody(R.RigidBodyDesc.dynamic().setEnabled(false).setCcdEnabled(true));
+   world.physics.createCollider(R.ColliderDesc.cuboid(.32,.22,.28).setMass(75),piece);
+   const mesh=new T.Mesh(this.cube,this.curbMat);mesh.scale.set(.64,.44,.56);mesh.visible=false;world.scene.add(mesh);
+   this.rubble.push({body:piece,mesh,active:false});
    this.hazards.push(g);
   }
   for(const p of stops){
@@ -142,7 +153,7 @@ export class ExpeditionWorld {
    this.prop(g,this.dark,-1.1,1.1,0,0.12,2.2,0.12);
    const person=new T.Group();g.add(person);this.people.push(person);
    const head=new T.Mesh(new T.SphereGeometry(0.19,10,8),this.lineMat);head.position.set(0,1.6,0);person.add(head);
-   this.prop(person,this.amber,0,0.95,0,0.5,0.8,0.32);
+   this.prop(person,this.stops.length%2?this.lineMat:this.amber,0,0.95,0,0.5,0.8,0.32);
    for(const side of [-1,1])this.prop(person,this.dark,side*0.14,0.38,0,0.18,0.7,0.22);
    for(const side of [-1,1])this.prop(person,this.dark,side*.33,1.12,0,.14,.55,.16);
    this.prop(person,this.lineMat,0,1.12,0,.52,.09,.34);
@@ -199,20 +210,20 @@ export class ExpeditionWorld {
   const end=Math.min(FINISH+20,start+220);
   for(let s=start;s<end;s+=6){
    const x=baseX(s),y=baseY(s);matrices.push(matrix(x,y+0.025,-s,0.14,0.02,2.7));
-   const openRight=this.openJunction(s);
-   for(const side of [-1,1]){if(side===1&&openRight)continue;
-    curbs.push(matrix(x+side*6,y+0.35,-s,0.22,0.7,6.1));
-   }
   }
   const inst=(arr:T.Matrix4[],mat:T.Material)=>{if(!arr.length)return;const m=new T.InstancedMesh(this.cube,mat,arr.length);arr.forEach((v,i)=>m.setMatrixAt(i,v));m.receiveShadow=true;g.add(m);};
   inst(matrices,this.lineMat);inst(curbs,this.curbMat);
   // Curbs are continuous collision strips, sampled from the same centreline as the road.
   const verts:number[]=[],indices:number[]=[];
   for(let s=start;s<end;s+=2){const open=this.openJunction(s);
-   for(const side of [-1,1]){if(side===1&&open)continue;const n=verts.length/3;
+   for(const side of [-1,1]){if(side===1&&open||side===-1&&opening(s))continue;const n=verts.length/3;
     for(const t of [s,Math.min(end,s+2)]){const x=baseX(t)+side*6,y=baseY(t);verts.push(x,y,-t,x,y+0.7,-t);}
     indices.push(n,n+1,n+2,n+1,n+3,n+2,n+2,n+1,n,n+2,n+3,n+1);
    }
+  }
+  if(indices.length){
+   const wall=new T.BufferGeometry();wall.setAttribute('position',new T.Float32BufferAttribute(verts,3));wall.setIndex(indices.filter((_,i)=>i%12<6));wall.computeVertexNormals();
+   this.curbMat.side=T.DoubleSide;g.add(new T.Mesh(wall,this.curbMat));
   }
   if(indices.length)this.world.physics.createCollider(R.ColliderDesc.trimesh(new Float32Array(verts),new Uint32Array(indices)));
   if(start<2250&&end>1650)for(let s=Math.max(1650,start);s<Math.min(end,2250);s+=18){
@@ -253,6 +264,12 @@ export class ExpeditionWorld {
   this.hazards.forEach((g,i)=>{
    const h=run.director.event(i,run.choices)!;const d=h.s-run.s;
    g.visible=d<170&&d>-25&&(!run.director.triggered.has(i)||d<=0);
+   const solid=this.solids[i],piece=this.rubble[i];
+   const physical=g.visible&&!/Storm|water|surge/.test(h.kind);
+   if(!physical){
+    if(solid.isEnabled())solid.setEnabled(false);
+    if(piece.active){piece.body.setEnabled(false);piece.mesh.visible=piece.active=false;}
+   }
    const fracture=this.fractures.get(i);
    if(!g.visible){if(fracture)fracture.group.visible=false;return;}
    const x=baseX(h.s)+(h.lane*3)+(run.choices.first==='flooded'?branchOffset(h.s,850,1450,38):0)+(run.choices.second==='coast'?branchOffset(h.s,1650,2250,42):0);
@@ -286,7 +303,17 @@ export class ExpeditionWorld {
    else if(h.kind.includes('Storm')){g.position.set(x,baseY(h.s),-h.s);g.rotation.z=0;}
    else if(h.kind.includes('container')||h.kind.includes('crane')){g.position.set(x+h.lane*(1-t)*6,baseY(h.s),-h.s);g.rotation.z=0;}
    else{g.position.set(x,baseY(h.s)+(1-t)*9,-h.s);g.rotation.z=(1-t)*0.65;}
+   if(physical){
+    if(!solid.isEnabled()){solid.setTranslation(g.position,true);solid.setRotation(g.quaternion,true);solid.setEnabled(true);}
+    solid.setNextKinematicTranslation(g.position);solid.setNextKinematicRotation(g.quaternion);
+    if(!piece.active&&t>.65&&d>0){
+     piece.active=piece.mesh.visible=true;piece.body.setEnabled(true);
+     piece.body.setTranslation({x:x+h.lane*1.3,y:3,z:-h.s+2},true);
+     piece.body.setLinvel({x:0,y:-2,z:0},true);piece.body.setAngvel({x:1,y:0,z:.5},true);
+    }
+    if(piece.active){piece.mesh.position.copy(piece.body.translation());piece.mesh.quaternion.copy(piece.body.rotation());}
+   }
   });
  }
- reset(){this.gateLift=0;this.gate.position.y=0;this.gateBody.setEnabled(true);this.serviceBody.setEnabled(true);}
+ reset(){this.solids.forEach(body=>body.setEnabled(false));this.rubble.forEach(p=>{p.active=p.mesh.visible=false;p.body.setEnabled(false);});this.gateLift=0;this.gate.position.y=0;this.gateBody.setEnabled(true);this.serviceBody.setEnabled(true);}
 }

@@ -14,6 +14,8 @@ export function finishVehicle(root:T.Object3D){
     copy=m.clone();
     if(copy instanceof T.MeshStandardMaterial){
      copy.envMapIntensity=1.1;
+     if(/rubber|tyre|tire/i.test(copy.name)){copy.roughness=.87;copy.metalness=.02;}
+     if(/alloy|rim|chrome/i.test(copy.name)){copy.roughness=.28;copy.metalness=.85;}
      if(/smoke|glass/i.test(copy.name)){copy.transparent=true;copy.opacity=.55;copy.depthWrite=false;copy.color.setHex(0x536d80);}
     }
    }
