@@ -10,7 +10,7 @@ const output=args.out??'artifacts/phase2';
 const base=s=>22*(1-Math.cos(Math.max(0,s-50)/180))-offset(s,3090,3300,22);
 function offset(s,a,b,h){return s<=a||s>=b?0:h*Math.sin(Math.PI*(s-a)/(b-a))**2;}
 const browser=await chromium.launch({channel:'chrome',headless:true});
-const page=await browser.newPage({viewport:{width:800,height:450}});
+const page=await browser.newPage({viewport:{width:800,height:450},recordVideo:args.video==='yes'?{dir:output,size:{width:800,height:450}}:undefined});
 const errors=[],events=[],shots=new Set(),held=new Set();page.on('pageerror',e=>errors.push(e.message));
 page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
 fs.mkdirSync(output,{recursive:true});
@@ -24,6 +24,7 @@ try{
  for(let i=0;i<seed;i++)await page.getByRole('button',{name:'CHANGE PATTERN'}).click();
  await page.screenshot({path:output+'/'+name+'-garage.jpg',type:'jpeg',quality:85});
  await page.getByRole('button',{name:'START ENGINE'}).click();
+ let stalled=0;
  let lastZone=null,lastPeople='',lastChoice='',state=initial;const start=Date.now(),trace=[];let traceAt=-1;
  while(Date.now()-start<350000){
   state=await page.evaluate(()=>window.outrun.snapshot());const s=-state.position.z,x=state.position.x,v=Math.abs(state.speed);
@@ -36,6 +37,15 @@ try{
   }
   if(state.passengers.join()!==lastPeople){lastPeople=state.passengers.join();events.push('aboard '+lastPeople);}
   const stop=[{s:720,n:'Maya'},{s:1510,n:'Sofia'},{s:2320,n:'Elias'},{s:2760,n:'Noah'}].find(p=>people.includes(p.n)&&!state.passengers.includes(p.n)&&s<p.s+8&&s>p.s-55&&state.passengers.length<3);
+  // Recover via the real hold action, never while boarding or near a choice.
+  if(!stop&&!state.zone&&v<2&&s>100){
+   if(!stalled)stalled=Date.now();
+   if(Date.now()-stalled>1700){
+    events.push('recovery key at '+Math.round(s));
+    await key('r',true);await page.waitForTimeout(1450);await key('r',false);
+    stalled=0;continue;
+   }
+  }else stalled=0;
   let targetOffset=0;
   if(first==='flooded'&&s>760&&s<850)targetOffset=3.6;
   if(second==='coast'&&s>1560&&s<1650)targetOffset=3.6;
@@ -68,7 +78,7 @@ try{
   }
   const choice=JSON.stringify(state.choices);if(choice!==lastChoice){lastChoice=choice;events.push('choices '+choice);}
   if(Math.floor(s/50)!==traceAt){traceAt=Math.floor(s/50);trace.push({s:Math.round(s),x:+x.toFixed(2),yaw:+state.yaw.toFixed(3),speed:+v.toFixed(1),hp:Math.round(state.hp),seconds:Math.round(state.seconds),drawCalls:state.drawCalls,triangles:state.triangles,p95:state.p95});}
-  await page.waitForTimeout(70);
+  await page.waitForTimeout(42);
  }
  for(const k of [...held])await key(k,false);
  const wallSeconds=(Date.now()-start)/1000;

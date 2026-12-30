@@ -50,7 +50,7 @@ export function updateUI(run:Run,speed:number){
  }
  el('boost-display').classList.toggle('spent',!run.turbo);text('boost-label',run.turbo?'BOOST':'BOOST OFFLINE');toggle('seats',full);
  el('hp').classList.toggle('critical',run.hp<=20);
- text('seats',Array.from({length:3},(_,i)=>run.passengers.aboard[i]?'●':'○').join(' ')+'  SEATS');
+ text('seats',Array.from({length:3},(_,i)=>run.passengers.aboard[i]?'●':'○').join(' ')+(run.passengers.aboard.length?'  '+run.passengers.aboard.join(' / '):'  SEATS'));
  const district=[...districts].reverse().find(d=>run.s>=d[0])?.[1]??'Underground garage';
  const selectedDistrict=district==='Expressway / flooded downtown'?(run.choices.first==='flooded'?'Flooded downtown':run.choices.first==='expressway'?'Elevated expressway':district):district==='Tunnel / coastal highway'?(run.choices.second==='coast'?'Coastal highway':run.choices.second==='tunnel'?'Underground tunnel':district):district;
  text('district',full?selectedDistrict.toUpperCase():'01 / EVACUATION ROUTE');
@@ -85,7 +85,7 @@ export function updateUI(run:Run,speed:number){
  if(run.zone){const a=choices[run.zone];['choice-title','choice-q','choice-q-cost','choice-e','choice-e-cost','choice-note'].forEach((id,i)=>text(id,a[i]));}
  if(run.phase==='results'){
   text('result-title',run.result);
-  text('result-detail',`VX-8 · ${condition(run.hp)} / ${Math.ceil(run.hp)}% HP / ${Math.floor(run.seconds)} s remaining / ${run.inventory.spent.length?run.inventory.spent.join(', ')+' spent':'All parts intact'}`);
+  text('result-detail',`${document.body.dataset.vehicle} · ${condition(run.hp)} / ${Math.ceil(run.hp)}% HP / ${Math.floor(run.seconds)} s remaining / ${run.inventory.spent.length?run.inventory.spent.join(', ')+' spent':'All parts intact'}`);
   text('result-people',full?'Aboard: '+(run.passengers.aboard.join(', ')||'Driver only')+' · '+routeName(run.choices):'Opening checkpoint reached.');
   text('result-score',run.record?'Score '+run.record.score.toLocaleString()+' · Rating '+rating(run.passengers.aboard.length,run.inventory.intact):'');
 

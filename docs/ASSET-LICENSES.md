@@ -36,3 +36,7 @@ Exact versions and transitive dependencies are recorded in `package-lock.json`. 
 
 Phase 4 adds locally generated streetscape geometry, surface variation, passenger details and a synthesized ferry horn. No external artwork or recordings were added. Publication rights for the supplied VX-8 still require confirmation.
 Phase 4.1 meadow meshes, grass clusters, deck markings and collision proxies are original procedural work. No third-party art was added. VX-8 publication rights remain unconfirmed.
+
+## Phase 5
+
+[Venice Sunset](https://polyhaven.com/a/venice_sunset) by Greg Zaal, [CC0](https://polyhaven.com/license). [Original 1K HDR](https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/venice_sunset_1k.hdr) stored at public/venice_sunset_1k.hdr. Ranger geometry is original project code. The Ferrari example is excluded pending license verification. See [asset notes](PHASE-5-ASSET-PIPELINE.md).

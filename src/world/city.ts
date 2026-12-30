@@ -129,6 +129,16 @@ export class CityWorld {
     const k=Math.floor(rnd(n+2)*3),sx=x+23+rnd(n)*8,z=-s,h=4.6+rnd(n+3)*4,w=8+rnd(n+4)*4,d=10;
     box(this.facade[k],'facade'+k,sx,y-1.8+h/2,z,w,h,d);
     box(this.steel,'steel',sx,y-1.8+h+.15,z,w+.5,.3,d+.5);
+    // Street-facing arcade, illuminated transoms and projecting sunshades.
+    const face=sx-w/2;
+    for(let j=-2;j<=2;j++){
+     box(this.concrete,'concrete',face-.19,y+1.34,z+j*2.36,.44,3.42,.28);
+     if(j<2)box(this.steel,'steel',face-.08,y+2.45,z+j*2.36+1.18,.2,.13,2.22);
+    }
+    box(this.steel,'steel',face-.72,y+2.73,z,1.7,.16,10.4);
+    box(this.light,'light',face-1.48,y+2.61,z,.09,.07,9.8);
+    box(this.concrete,'concrete',sx,y+h-1.76,z,w+.45,.24,d+.45);
+    box(this.steel,'steel',sx+1,y+h-1.1,z,2.5,1.24,3);
     box(this.concrete,'concrete',sx,y-1.5,z,w+1,.55,d+1);
     box(this.light,'light',sx,y+.7,z+d/2+.06,w*.65,.07,.08);
     add('shop'+k,this.signPlane,this.shopSigns[k],sx,y+1.7,z+d/2+.08,w*.8,1.05,1);
@@ -200,6 +210,13 @@ export class CityWorld {
    }
    box(this.concrete,'concrete',x+w*.22,y+h+1,z-d*.22,2.2,1.6,3);
    if(i%3===0)add('poles',this.pole,this.steel,x,y+h+5,z,.09,5,.09);
+   if(kind===1||kind===2){
+    for(let floor=4;floor<h-1;floor+=3.65){
+     box(this.concrete,'concrete',x-w/2-.66,y+floor,z,1.5,.2,d*.82);
+     box(this.steel,'steel',x-w/2-1.32,y+floor+.93,z,.09,.11,d*.82);
+     for(const side of [-1,1])box(this.steel,'steel',x-w/2-1.32,y+floor+.49,z+side*d*.395,.09,.94,.09);
+    }
+   }
    // Horizontal ledges break up the facade at the scale of each building.
    if(kind===1||kind===2)for(let j=1;j<4;j++)
     box(this.concrete,'concrete',x,y+h*j/4,z,w+.25,.12,d+.25);

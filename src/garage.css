@@ -1,0 +1,26 @@
+#workshop{display:none;position:fixed;bottom:7vh;left:66%;transform:translateX(-50%);z-index:5;background:#09151eeb;color:#f5f1df;padding:9px 14px;border-top:2px solid var(--gold);font-size:11px;letter-spacing:1px}
+body[data-phase=garage] #workshop{display:grid;gap:5px}
+#workshop div,#workshop label{display:flex;align-items:center;justify-content:space-between;gap:5px}
+#workshop strong{font-size:16px;text-transform:uppercase}
+#workshop button{padding:6px 8px;font-size:10px;background:#25343b;color:white;border:0;min-width:27px;min-height:25px}
+#workshop button:hover,#workshop button:focus-visible{background:var(--gold);color:#071720}
+#workshop input{width:22px;height:22px;border:0;padding:0;cursor:pointer}
+#game{touch-action:none}
+@media(max-height:600px){#workshop{bottom:3px;left:73%;padding:3px;gap:1px}#workshop button{padding:3px;min-height:21px}#workshop strong{font-size:12px}}
+@media(orientation:portrait){#workshop{left:50%;bottom:2vh}body[data-phase=garage] #garage{max-height:53vh}}
+
+.countdown,#seats{background:linear-gradient(100deg,#081521ce,#0916239c);padding:5px 12px;border-bottom:1px solid #e7d19366;text-shadow:0 1px 2px black}
+#seats{letter-spacing:1px}
+@media(max-width:850px){#seats{max-width:27vw;padding:4px 6px}}
+@media(max-width:750px) and (orientation:landscape){#workshop{left:auto;right:4px;transform:none;font-size:9px}#workshop div{gap:2px}}
+
+@media(orientation:portrait){
+ body[data-phase=garage] #garage{top:9vh;max-height:43vh}
+ #garage h1{font-size:clamp(28px,5vh,42px);margin:10px 0}
+ #garage .intro{font-size:13px;margin:7px 0}
+ #garage .primary{min-height:40px;padding:12px 18px}
+ #garage details{margin-top:4px;padding-top:5px}
+ #workshop{width:min(94vw,360px);padding:6px;font-size:10px}
+ #workshop div,#workshop label{gap:2px}
+ #workshop button{padding:5px;min-width:23px}
+}

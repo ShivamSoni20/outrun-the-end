@@ -1,5 +1,7 @@
 import {baseX} from './world/routes';
-import {rigWheels} from './vehicle/wheels';
+import {adapt,rescue} from './vehicle/fleet';
+import {garage} from './vehicle/garage';
+import './garage.css';
 import './style.css';
 import './presentation.css';
 import * as T from 'three';
@@ -12,11 +14,11 @@ import {CityWorld} from './world/city';
 import {saveRecord,hazards} from './gameplay/systems';
 import {CarPhysics} from './vehicle/physics';
 import {DoorDeployment} from './vehicle/deployment';
-import {PartRelease,VehicleEffects} from './vehicle/effects';
-import {addScuffs} from './vehicle/scuffs';
+import {PartRelease} from './vehicle/effects';
+
 import {Input} from './vehicle/input';
 import {loadVehicle} from './vehicle/model';
-import {finishVehicle,ContactShadow} from './vehicle/finish';
+import {ContactShadow} from './vehicle/finish';
 import {Sound} from './audio/engine';
 import {Atmosphere} from './rendering/atmosphere';
 import {reflectionEnvironment} from './rendering/materials';
@@ -25,6 +27,8 @@ import {QualityManager,qualityFrom} from './rendering/quality';
 import {WorldEffects} from './rendering/effects';
 import {mount,el,updateUI,showRecords} from './ui/ui';
 
+import {HDRLoader} from 'three/addons/loaders/HDRLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 mount();
 async function boot(){
  await R.init();el('load-status').textContent='Building Port Azure…';
@@ -33,18 +37,25 @@ async function boot(){
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
  const world=new World(),expedition=new ExpeditionWorld(world,0);
  const atmosphere=new Atmosphere(world.scene,world.sun),city=new CityWorld(world,atmosphere.ocean.material),environment=reflectionEnvironment(renderer);
- world.scene.environment=environment.texture;
- const loaded=await loadVehicle(assets.vehicleUrl),car=new T.Group();car.add(loaded.root);
+ const generator=new T.PMREMGenerator(renderer),room=new RoomEnvironment();
+ const studio=generator.fromScene(room,.04);room.dispose();
+ let sunset:T.WebGLRenderTarget|undefined;
+ try{
+  const hdr=await new HDRLoader().loadAsync(import.meta.env.BASE_URL+'venice_sunset_1k.hdr');
+  sunset=generator.fromEquirectangular(hdr);hdr.dispose();
+ }catch{console.warn('Using generated sky reflections')}
+ generator.dispose();
+ world.scene.environment=studio.texture;
+ const loaded=await loadVehicle(assets.vehicleUrl);
  if(assets.forward==='+Z'&&loaded.label.includes('supplied')){
   loaded.root.rotation.y=Math.PI;
   for(const [a,b] of [['Door_L','Door_R'],['Strut_L','Strut_R'],['Lamp_L','Lamp_R'],['Wheel_FL','Wheel_FR'],['Wheel_RL','Wheel_RR']]){
    const left=loaded.root.getObjectByName(a)!,right=loaded.root.getObjectByName(b)!;left.name=b;right.name=a;
   }
  }
- finishVehicle(car);
- const cleanCar=car.clone(true);cleanCar.visible=false;world.scene.add(car,cleanCar);
- el('asset').textContent=loaded.label;
- const scuffs=addScuffs(car),damageFX=new VehicleEffects(car),release=new PartRelease(world.scene);
+ const fleet=[adapt('vx8','VX-8',loaded,world.scene),adapt('ranger','Ranger',rescue(),world.scene)];
+ let {car,cleanCar,scuffs,damageFX,wheelRig}=fleet[0],vehicle=fleet[0];
+ const release=new PartRelease(world.scene);
  const shadow=new ContactShadow(world.scene),roadFX=new WorldEffects(world.scene);
  const chassis=new CarPhysics(world),deployment=new DoorDeployment(world.scene),input=new Input(),sound=new Sound();
  const headlights=new T.SpotLight(0xffe4aa,35,32,.42,.7,1.4);
@@ -59,7 +70,14 @@ async function boot(){
  const frameTimes=new Float32Array(120);
  const ramp=world.scene.getObjectByName('Boarding ramp')!;
  let debug:T.LineSegments|undefined;
- const wheelRig=rigWheels(car);chassis.radius=wheelRig[0].radius;
+ const closeGarage=garage(fleet,rig,()=>run.phase==='garage',v=>{
+  car.visible=cleanCar.visible=false;vehicle=v;
+  ({car,cleanCar,scuffs,damageFX,wheelRig}=v);
+  car.visible=true;car.add(headlights,headlights.target);chassis.radius=wheelRig[0].radius;
+  el('compare-car').textContent='COMPARE CLEAN '+v.name;
+  chassis.trackHalf=v.id==='ranger'?Math.abs(wheelRig[0].rest.x):.82;
+  el('asset').textContent=v.loaded.label;document.body.dataset.vehicle=v.name;
+ });
  try{
   const settings=JSON.parse(localStorage.getItem('outrun.settings.v1')??'{}');
   sound.muted=settings.muted===true;sound.volume=T.MathUtils.clamp(settings.volume??.7,0,1);
@@ -85,8 +103,8 @@ async function boot(){
  el('game').addEventListener('webglcontextlost',event=>{event.preventDefault();pause();el('loading').classList.remove('hidden');el('load-status').textContent='Graphics interrupted · waiting for restoration';});
  el('game').addEventListener('webglcontextrestored',()=>el('loading').classList.add('hidden'));
  el('camera').onclick=()=>{rig.cycle();cameraLabel();};
- el('garage-view').onclick=()=>{rig.garageView=(rig.garageView+1)%3;rig.reset();el('garage-view').textContent=['GARAGE · FRONT','GARAGE · REAR','GARAGE · SIDE'][rig.garageView];};
- el('compare-car').onclick=()=>{rig.compare=!rig.compare;el('compare-car').textContent=rig.compare?'SHOW FINAL VX-8':'COMPARE CLEAN VX-8';};
+ el('garage-view').onclick=()=>{rig.inspection=0;rig.showcase=false;rig.garageView=(rig.garageView+1)%3;rig.reset();el('garage-view').textContent=['GARAGE · FRONT','GARAGE · REAR','GARAGE · SIDE'][rig.garageView];};
+ el('compare-car').onclick=()=>{rig.compare=!rig.compare;el('compare-car').textContent=rig.compare?'SHOW FINAL '+vehicle.name:'COMPARE CLEAN '+vehicle.name;};
  const pause=()=>{run.pause();input.clear();accumulator=simAccumulator=0;sound.update(0,false);};
  el('pause').onclick=pause;el('resume').onclick=()=>{run.resume();input.clear();last=performance.now();sound.start();};
  el('start').onclick=()=>{run.start();sound.start();input.clear();el('caption').textContent='W / ↑ to accelerate · Hold R to recover (−3 s)';};
@@ -95,7 +113,7 @@ async function boot(){
   run=new Run('full',seed);savedRun=null;chassis.reset();input.clear();railAge=fxTime=skidTime=impact=0;
   accumulator=simAccumulator=0;lastPassengers=0;lastResult=false;lastCountdown=30;
   heardHazards.clear();
-  car.visible=true;cleanCar.visible=false;cameraLabel();el('compare-car').textContent='COMPARE CLEAN VX-8';
+  car.visible=true;cleanCar.visible=false;cameraLabel();el('compare-car').textContent='COMPARE CLEAN '+vehicle.name;
   for(const n of ['Door_L','Door_R','Strut_L','Strut_R'])car.getObjectByName(n)!.visible=true;
   showRecords();sound.update(0,false);
  };
@@ -118,21 +136,22 @@ async function boot(){
    car.position.lerp(new T.Vector3(baseX(3400),.02,-3447),u);
    car.rotation.y*=1-u;
   }
-  cleanCar.position.copy(car.position);cleanCar.quaternion.copy(car.quaternion);
+
   car.visible=!(run.phase==='results'&&rig.compare);cleanCar.visible=!car.visible;
   car.rotation.order='YXZ';car.rotation.x=reduced?0:chassis.pitch;
+  if(cleanCar.visible){cleanCar.position.copy(car.position);cleanCar.quaternion.copy(car.quaternion);}
   wheelRig.forEach((rig,i)=>{
    const w=chassis.wheels[i];
-   rig.update(w.angle,T.MathUtils.lerp(w.previous,w.spin,alpha)+47*T.MathUtils.smoothstep(arrivalTime,0,5.8)/rig.radius,w.travel+car.rotation.x*rig.rest.z-car.rotation.z*rig.rest.x);
+   rig.update(T.MathUtils.lerp(w.lastAngle,w.angle,alpha),T.MathUtils.lerp(w.previous,w.spin,alpha)+47*T.MathUtils.smoothstep(arrivalTime,0,5.8)/rig.radius,T.MathUtils.lerp(w.lastTravel,w.travel,alpha)+car.rotation.x*rig.rest.z-car.rotation.z*rig.rest.x);
   });
-  for(const n of ['Door_L','Door_R'])car.getObjectByName(n)!.visible=run.doors;
-  for(const n of ['Strut_L','Strut_R'])car.getObjectByName(n)!.visible=run.struts;
-  car.getObjectByName('Battery')!.visible=run.battery;car.getObjectByName('Turbo')!.visible=run.turbo;
-  for(const n of ['Lamp_L','Lamp_R'])car.getObjectByName(n)!.visible=run.battery&&(run.hp>59||n==='Lamp_R');
+  const {nodes,brakes}=vehicle;
+  nodes.Door_L.visible=nodes.Door_R.visible=run.doors;
+  nodes.Strut_L.visible=nodes.Strut_R.visible=run.struts;
+  nodes.Battery.visible=run.battery;nodes.Turbo.visible=run.turbo;
+  nodes.Lamp_L.visible=run.battery&&run.hp>59;nodes.Lamp_R.visible=run.battery;
   headlights.intensity=run.battery?(run.s>1650&&run.s<2250&&run.choices.second!=='coast'?100:35):0;
-  car.getObjectByName('BrakeLights')?.traverse(o=>{if(o instanceof T.Mesh)
-   for(const m of Array.isArray(o.material)?o.material:[o.material])if(m instanceof T.MeshStandardMaterial)
-    m.emissiveIntensity=input.down('KeyS','ArrowDown')?3:.5;});
+  const braking=input.down('KeyS','ArrowDown');
+  for(const m of brakes)m.emissiveIntensity=braking?3:.5;
   if(active&&input.down('Space')&&Math.abs(chassis.speed)>8){
    skidTime-=dt;if(skidTime<=0){sound.effect('skid');skidTime=.35;}
   }
@@ -140,6 +159,9 @@ async function boot(){
   if(world.rails.children.length){railAge=Math.min(1,railAge+step*1.2);world.rails.children.forEach(o=>o.scale.z=railAge);}
   const s=-car.position.z;world.update(s,step,quality.low,reduced);expedition.update(run,step,reduced,quality.low);
   storm=atmosphere.update(run,car.position,reduced,()=>sound.effect('thunder'),quality.low);
+  const indoors=s<20;
+  world.scene.environment=indoors?studio.texture:(sunset??environment).texture;
+  world.scene.environmentIntensity=indoors?1.12:1.12-storm*.48;
   world.surfaces.wet(storm);city.update(s,fxTime,reduced,quality.low);
   shadow.update(car.position,car.rotation.y,chassis.grip<.8?car.position.y-.02:roadY(s));
   const wet=Math.max(chassis.grip<.8?.55:0,storm,run.choices.first==='flooded'&&s>850&&s<1450?.7:0);
@@ -222,9 +244,9 @@ async function boot(){
   visual(real,run.phase==='driving'?Math.min(1,(simAccumulator+accumulator*scale)*60):1);
  }
  function dispose(){
-  stopped=true;cancelAnimationFrame(frame);input.dispose();sound.dispose();window.removeEventListener('resize',resize);
+  stopped=true;cancelAnimationFrame(frame);closeGarage();input.dispose();sound.dispose();window.removeEventListener('resize',resize);
   window.removeEventListener('blur',pause);document.removeEventListener('visibilitychange',visibility);
-  release.clear();deployment.clear();atmosphere.dispose();world.dispose();environment.dispose();renderer.dispose();
+  release.clear();deployment.clear();atmosphere.dispose();world.dispose();environment.dispose();studio.dispose();sunset?.dispose();renderer.dispose();
  }
  const diagnostics=()=>({poseEpoch:chassis.epoch,phase:run.phase,seconds:run.seconds,hp:run.hp,route:run.route,mode:run.mode,seed:run.seed,
   choices:run.choices,zone:run.zone,gate:run.gate,passengers:run.passengers.aboard,
@@ -233,7 +255,7 @@ async function boot(){
   turboTime:run.turboTime,distance:run.distance,doors:run.doors,struts:run.struts,progress:run.progress,
   wheels:chassis.wheels,radius:chassis.radius,position:chassis.body.translation(),speed:chassis.speed,steering:chassis.steering,yaw:chassis.yaw,grounded:chassis.grounded,
   bodies:world.physics.bodies.len(),colliders:world.physics.colliders.len(),objects:world.scene.children.length,
-  model:loaded.label,dimensions:loaded.size,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
+  model:vehicle.loaded.label,dimensions:vehicle.loaded.size,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
   geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,storm,quality:quality.preset,camera:rig.mode,
   avgFrameMs:frameAverage,p95:[...frameTimes].filter(t=>t>0).sort((a,b)=>a-b)[Math.floor(Math.max(0,Math.min(frameIndex,120)-1)*.95)]??0,
   inputs:[...input.keys,...input.pointers.values()]});

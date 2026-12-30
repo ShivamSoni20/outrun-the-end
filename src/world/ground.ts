@@ -15,7 +15,7 @@ export function elevation(s:number,d:number){
 }
 export function buildGround(world:World){
  const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.94});
- const grass=new T.MeshStandardMaterial({side:T.DoubleSide,color:0x799552});
+ const grass=new T.MeshStandardMaterial({side:T.DoubleSide,color:0xffffff});
  const blade=new T.BufferGeometry();
  const tips:number[]=[];
  for(let j=0;j<8;j++){
@@ -25,14 +25,14 @@ export function buildGround(world:World){
  blade.setAttribute('position',new T.Float32BufferAttribute(tips,3));blade.computeVertexNormals();
  grass.onBeforeCompile=shader=>{
   shader.uniforms.breeze={value:0};grass.userData.time=shader.uniforms.breeze;
-  shader.vertexShader='uniform float breeze;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed.x+=position.y*.3*sin(breeze+instanceMatrix[3].x);');
+  shader.vertexShader='uniform float breeze;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed.x+=position.y*.32*sin(breeze+instanceMatrix[3].x*.7+instanceMatrix[3].z*.24);');
  };
  for(const [a,b] of meadows){
   const v:number[]=[],idx:number[]=[],colors:number[]=[],poses:T.Matrix4[]=[];
   const palette={GRASS:0x70884a,DIRT:0x967250,GRAVEL:0x898071,MUD:0x69503e,SAND:0xd5b779,SHALLOW_WATER:0x426d74};
   for(let s=a;s<=b;s+=2)for(let d=6;d<=86;d++){
    const i=v.length/3,x=baseX(s)-d,y=elevation(s,d),noise=Math.sin(s*31+d*13)*43758.54%1;
-   v.push(x,y,-s);colors.push(...new T.Color(palette[surface(d)]).multiplyScalar(.9+.09*noise).toArray());
+   v.push(x,y,-s);colors.push(...new T.Color(palette[surface(d)]).multiplyScalar(.83+.09*noise+.12*Math.sin(d*.31+s*.12)+.06*Math.sin(d*.94-s*.68)).toArray());
    if(s<b&&d<86)idx.push(i,i+81,i+1,i+1,i+81,i+82);
    if(surface(d)==='GRASS'&&noise>-.35){
     const u=s+.85*noise,r=d+.45*Math.cos(s*d);
@@ -57,7 +57,13 @@ export function buildGround(world:World){
    const plants=new T.InstancedMesh(blade,grass,cluster.length);
    world.plantings.push({plants,station:key*48+24,total:cluster.length});
   plants.onBeforeRender=()=>{if(grass.userData.time)grass.userData.time.value=world.windTime;};
-  cluster.forEach((m,i)=>plants.setMatrixAt(i,m));plants.computeBoundingSphere();world.scene.add(plants);
+  const tint=new T.Color();
+  cluster.forEach((m,i)=>{
+   plants.setMatrixAt(i,m);
+   const x=m.elements[12],z=m.elements[14];
+   const dry=.5+.25*Math.sin(x*.37+z*.23)+.25*Math.cos(z*.42);
+   plants.setColorAt(i,tint.setHSL(.26-.12*dry,.32+.14*dry,.28+.17*dry));
+  });plants.computeBoundingSphere();world.scene.add(plants);
   }
  }
 }

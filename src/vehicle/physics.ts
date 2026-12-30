@@ -1,5 +1,5 @@
 import {surface,traction,field} from '../world/ground';
-function wheel(){return {contact:false,normal:new T.Vector3(),travel:0,velocity:0,spin:0,previous:0,angle:0,grip:1,surface:'DRY_ASPHALT' as keyof typeof traction};}
+function wheel(){return {contact:false,normal:new T.Vector3(),lastTravel:0,lastAngle:0,travel:0,velocity:0,spin:0,previous:0,angle:0,grip:1,surface:'DRY_ASPHALT' as keyof typeof traction};}
 import R from '@dimforge/rapier3d-compat';
 import * as T from 'three';
 import {Run,heading,roadY,routeX} from '../core/rules';
@@ -14,7 +14,7 @@ export function recoveryStation(s:number){
  return Math.max(5,t);
 }
 export class CarPhysics {
- wheels=Array.from({length:4},wheel);radius=.38;grip=1;pitch=0;
+ wheels=Array.from({length:4},wheel);radius=.38;trackHalf=.82;grip=1;pitch=0;
  previousYaw=0;spin=0;previousSpin=0;epoch=0;
  private history:{s:number,x:number,y:number,yaw:number,route:string}[]=[];
  private stable=0;
@@ -57,11 +57,11 @@ export class CarPhysics {
   }
  }
  this.body.setRotation(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),this.yaw),true);this.body.setAngvel({x:0,y:0,z:0},true);
- this.grounded=0;let spring=0,index=0,total=0;for(const x of [-0.82,0.82])for(const z of [-1.35,1.35]){const ray=this.ray;
+ this.grounded=0;let spring=0,index=0,total=0;for(const x of [-this.trackHalf,this.trackHalf])for(const z of [-1.35,1.35]){const ray=this.ray;
  ray.origin.x=pos.x+x*Math.cos(this.yaw)+z*Math.sin(this.yaw);
  ray.origin.y=pos.y+.85;ray.origin.z=pos.z+z*Math.cos(this.yaw)-x*Math.sin(this.yaw);
  const hit=this.world.physics.castRayAndGetNormal(ray,1.3,true,undefined,undefined,undefined,this.body);
- const w=this.wheels[index++];w.contact=!!hit;w.angle=z<0?this.steering*.3:0;
+ const w=this.wheels[index++];w.lastTravel=w.travel;w.lastAngle=w.angle;w.contact=!!hit;w.angle=z<0?this.steering*.3:0;
  const travel=hit?T.MathUtils.clamp(.85-hit.timeOfImpact,-.12,.075):-.12;
  w.velocity=(travel-w.travel)/dt;w.travel=travel;
  if(hit){

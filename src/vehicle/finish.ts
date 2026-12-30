@@ -19,7 +19,7 @@ export function finishVehicle(root:T.Object3D){
      if(/smoke|glass/i.test(copy.name)){copy.transparent=true;copy.opacity=.55;copy.depthWrite=false;copy.color.setHex(0x536d80);}
     }
    }
-   copies.set(m,copy);return copy;
+   copy.name=m.name;copies.set(m,copy);return copy;
   };
   o.material=Array.isArray(o.material)?o.material.map(finish):finish(o.material);
  });

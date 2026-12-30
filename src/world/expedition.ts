@@ -308,7 +308,8 @@ export class ExpeditionWorld {
     solid.setNextKinematicTranslation(g.position);solid.setNextKinematicRotation(g.quaternion);
     if(!piece.active&&t>.65&&d>0){
      piece.active=piece.mesh.visible=true;piece.body.setEnabled(true);
-     piece.body.setTranslation({x:x+h.lane*1.3,y:3,z:-h.s+2},true);
+     piece.body.setTranslation({x:x+h.lane*1.3,y:baseY(h.s)+3,z:-h.s+2},true);
+     piece.body.setRotation({x:0,y:0,z:0,w:1},true);
      piece.body.setLinvel({x:0,y:-2,z:0},true);piece.body.setAngvel({x:1,y:0,z:.5},true);
     }
     if(piece.active){piece.mesh.position.copy(piece.body.translation());piece.mesh.quaternion.copy(piece.body.rotation());}

@@ -6,7 +6,7 @@ import {World} from '../world/world';
 
 export type CameraMode='chase'|'hood'|'rear';
 export class CameraRig {
- mode:CameraMode='chase';garageView=0;compare=false;
+ mode:CameraMode='chase';garageView=0;inspection=0;transition=0;distance=6.4;showcase=false;compare=false;
  private velocity=new T.Vector3();private desired=new T.Vector3();private aim=new T.Vector3();
  private origin=new T.Vector3();private rayDir=new T.Vector3();private look=new T.Vector3();
  private up=new T.Vector3(0,1,0);private forward=new T.Vector3();private right=new T.Vector3();
@@ -27,8 +27,11 @@ export class CameraRig {
   let fov=60;
   if(run.phase==='garage'||run.phase==='results'){
    if(run.phase==='results'&&!reduced)this.orbit+=dt*.20;
-   const angle=run.phase==='garage'?[.72,2.35,1.55][this.garageView]:1.9+this.orbit;
-   this.desired.copy(pos).addScaledVector(this.forward,Math.cos(angle)*6.4).addScaledVector(this.right,Math.sin(angle)*6.4);
+   this.transition=reduced?0:T.MathUtils.damp(this.transition,0,6,dt);
+   const distance=run.phase==='garage'?this.distance:6.4;
+   if(this.showcase&&!reduced&&run.phase==='garage')this.inspection+=dt*.24;
+   const angle=run.phase==='garage'?[.72,2.35,1.55][this.garageView]+this.inspection+this.transition:1.9+this.orbit;
+   this.desired.copy(pos).addScaledVector(this.forward,Math.cos(angle)*distance).addScaledVector(this.right,Math.sin(angle)*distance);
    this.desired.y=pos.y+2.15;
    // Offset the subject into the right half of the garage composition.
    this.aim.copy(pos);this.aim.y+=.78;
@@ -45,7 +48,11 @@ export class CameraRig {
    }
    if(run.phase==='garage'||run.phase==='results'&&(!this.arriving||reduced)){
     this.rayDir.subVectors(this.aim,this.desired).normalize();
-    this.right.crossVectors(this.rayDir,this.up).normalize();this.aim.addScaledVector(this.right,-1.55);
+    this.right.crossVectors(this.rayDir,this.up).normalize();this.aim.addScaledVector(this.right,this.camera.aspect<1?0:-1.55);
+    if(run.phase==='garage'&&this.camera.aspect<1){
+     this.aim.y+=1.4;
+     fov=82;
+    }
    }
   }else if(this.mode==='hood'){
    this.desired.copy(pos).addScaledVector(this.forward,1.2);this.desired.y+=1.18;

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 
 // Test-mode scene inspection. Teleports are for visual inspection only.
 const phase=process.argv[2]??'baseline',url=process.argv[3]??'http://127.0.0.1:5174';
-const folder='artifacts/'+(phase.startsWith('phase4.1')?'phase4.1':phase.startsWith('phase4')?'phase4':'phase3')+'-screenshots/'+phase;
+const folder=phase==='phase5'?'artifacts/phase5/screenshots/fixtures':'artifacts/'+(phase.startsWith('phase4.1')?'phase4.1':phase.startsWith('phase4')?'phase4':'phase3')+'-screenshots/'+phase;
 fs.mkdirSync(folder,{recursive:true});
 const browser=await chromium.launch({channel:'chrome',headless:true});
 const results=[];

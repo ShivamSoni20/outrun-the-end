@@ -1,4 +1,5 @@
 import {field} from './ground';
+import {roadSegment} from './segment';
 import * as T from 'three';
 import R from '@dimforge/rapier3d-compat';
 import {box} from '../vehicle/model';
@@ -24,20 +25,21 @@ export class World {
   this.road(0,370,false,12,road);this.road(378,660,false,12,road);
   this.road(320,450,true,8,road);this.road(-18,0,false,16,road);
   for(let s=0;s<650;s+=4){
-   const x=roadX(s),y=roadY(s);
+   const strip=(name:string,offset:number,height:number,width:number,depth:number,material:T.Material,length=4,bypass=false)=>{
+    const span=roadSegment(s,length,bypass),p=span.center;
+    const mesh=box(this.scene,name,[width,depth,span.length+.012],[p.x+offset,p.y+height,p.z],material);
+    mesh.quaternion.copy(span.rotation);
+    if(name==='Coastal barrier')this.fixedBox([width/2,depth/2,(span.length+.012)/2],mesh.position,span.rotation);
+   };
    if(s<370||s>=378){
     for(const side of [-1,1]){
-     const edge=box(this.scene,'Edge',[.13,.018,4],[x+side*5.35,y+.015,-s],pale);edge.rotation.y=heading(s);
-     if(!(side===-1&&opening(s))&&!(s>315&&s<455&&side===1)){
-      const rail=box(this.scene,'Coastal barrier',[.25,.8,4.1],[x+side*6.1,y+.4,-s],concrete);
-      rail.rotation.y=heading(s);this.fixedBox([.125,.4,2.05],rail.position,rail.rotation.y);
-     }
+     strip('Edge',side*5.35,.015,.13,.018,pale);
+     if(!(side===-1&&opening(s))&&!(s>315&&s<455&&side===1))
+      strip('Coastal barrier',side*6.1,.4,.25,.8,concrete);
     }
-    if(s%12===0){const stripe=box(this.scene,'Lane marking',[.13,.02,3],[x,y+.02,-s],pale);stripe.rotation.y=heading(s);}
+    if(s%12===0)strip('Lane marking',0,.02,.13,.02,pale,3);
    }
-   if(s>320&&s<450)for(const side of [-1,1]){
-    const m=box(this.scene,'Bypass edge',[.17,.025,4.1],[routeX(s,true)+side*3.5,y+.025,-s],gold);m.rotation.y=heading(s,true);
-   }
+   if(s>320&&s<450)for(const side of [-1,1])strip('Bypass edge',side*3.5,.025,.17,.025,gold,4,true);
   }
   // Garage architecture and fixtures share materials and are merged below.
   box(this.scene,'Garage ceiling',[17,.6,38],[0,5,-3],concrete);
@@ -57,6 +59,26 @@ export class World {
   for(const side of [-1,1]){
    box(this.scene,'Tool cabinet',[.7,1.25,2.3],[side*6.9,.63,5],dark,.08);
    for(let j=0;j<4;j++)box(this.scene,'Cabinet handle',[.08,.035,1.6],[side*6.52,.3+j*.25,5],pale);
+  }
+  const red=new T.MeshStandardMaterial({color:0xa23b27,metalness:.35,roughness:.41});
+  const warning=new T.MeshStandardMaterial({color:0xff4820,emissive:0xff310b,emissiveIntensity:3});
+  for(const side of [-1,1]){
+   for(const y of [2.8,3.04,3.28]){
+    const pipe=new T.Mesh(new T.CylinderGeometry(.075,.075,36,10),y===3.04?red:pale);
+    pipe.rotation.x=Math.PI/2;pipe.position.set(side*7.23,y,-3);this.scene.add(pipe);
+   }
+   for(let z=-15;z<=13;z+=6){
+    box(this.scene,'Vent surround',[.22,.94,2.7],[side*7.42,1.97,z],dark);
+    for(let j=0;j<6;j++)box(this.scene,'Louvre',[.16,.043,2.54],[side*7.26,1.63+j*.13,z],pale);
+    box(this.scene,'Sconce',[.23,.54,.44],[side*7.29,2,z+1.89],red);
+    box(this.scene,'Alarm',[.13,.14,.34],[side*7.1,2.14,z+1.89],warning);
+    box(this.scene,'Clamp',[.18,.85,.11],[side*7.09,3.04,z],dark);
+    box(this.scene,'Bay light',[.04,2.3,.09],[side*7.29,1.42,z-1.84],cool);
+   }
+   box(this.scene,'Service chest',[.85,1.42,2.4],[side*6.76,.72,.4],red,.06);
+   for(let i=0;i<6;i++)box(this.scene,'Pull',[.08,.05,2.17],[side*6.31,.26+i*.2,.4],pale);
+   for(let i=0;i<12;i++)box(this.scene,'Shutter',[5.2,.26,.13],[side*3.25,.16+i*.29,15.58],concrete);
+   box(this.scene,'Exit light',[4.8,.08,.22],[side*3.25,3.8,15.4],cool);
   }
   const garageLight=new T.PointLight(0xb8def0,32,18);garageLight.position.set(0,3.6,-4);this.scene.add(garageLight);
   for(let s=280;s<470;s+=18)for(const bypass of [false,true])
@@ -98,9 +120,9 @@ export class World {
    parts.forEach(g=>g.dispose());
   }
  }
- fixedBox(half:number[],pos:T.Vector3,yaw=0){
+ fixedBox(half:number[],pos:T.Vector3,yaw:number|T.Quaternion=0){
   const b=this.physics.createRigidBody(R.RigidBodyDesc.fixed().setTranslation(pos.x,pos.y,pos.z)
-   .setRotation(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),yaw)));
+   .setRotation(typeof yaw==='number'?new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),yaw):yaw));
   this.physics.createCollider(R.ColliderDesc.cuboid(...half as [number,number,number]).setFriction(.8),b);return b;
  }
  road(start:number,end:number,bypass:boolean,width:number,mat:T.Material){

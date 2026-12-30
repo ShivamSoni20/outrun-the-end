@@ -23,7 +23,9 @@ export class SurfaceLibrary {
   for(let i=0;i<size*size;i++){
    const grain=r(),v=38+grain*24+(r()>0.985?24:0),h=100+grain*50;
    ci.data.set([v*0.87,v*0.99,v*1.08,255],i*4);
-   hi.data.set([h,h,h,255],i*4);const q=135+grain*65;ri.data.set([q,q,q,255],i*4);
+   hi.data.set([h,h,h,255],i*4);const x=i%size,y=Math.floor(i/size);
+   const pool=Math.sin(x*.036+Math.cos(y*.04))+Math.cos(y*.057+Math.sin(x*.012)*2)+Math.sin((x+y)*.024);
+   const q=135+grain*65-75*Math.min(1,Math.max(0,pool-1.12));ri.data.set([q,q,q,255],i*4);
   }
   cc.putImageData(ci,0,0);hc.putImageData(hi,0,0);rc.putImageData(ri,0,0);
   // Patches and branching cracks wrap within the tile.
