@@ -1,0 +1,179 @@
+{
+  "quality": "auto",
+  "name": "flooded-coast-2",
+  "first": "flooded",
+  "second": "coast",
+  "seed": 0,
+  "requestedPeople": [
+    "Maya",
+    "Sofia",
+    "Elias"
+  ],
+  "spend": "jump",
+  "wallSeconds": 150.706,
+  "events": [
+    "choices {\"first\":null,\"second\":null}",
+    "zone opening at 310",
+    "aboard Maya",
+    "choices {\"first\":\"flooded\",\"second\":null}",
+    "aboard Maya,Sofia",
+    "choices {\"first\":\"flooded\",\"second\":\"coast\"}",
+    "aboard Maya,Sofia,Elias",
+    "zone turbo at 2861"
+  ],
+  "errors": [],
+  "state": {
+    "poseEpoch": 2,
+    "phase": "results",
+    "seconds": 31.28333333329836,
+    "hp": 70,
+    "route": "jump",
+    "mode": "full",
+    "seed": 0,
+    "choices": {
+      "first": "flooded",
+      "second": "coast"
+    },
+    "zone": null,
+    "gate": "open",
+    "passengers": [
+      "Maya",
+      "Sofia",
+      "Elias"
+    ],
+    "boarding": {
+      "holding": null,
+      "elapsed": 0,
+      "lateral": -0.30656953013532107,
+      "s": 3400.33447265625,
+      "speed": 23.88361744608685
+    },
+    "parts": {
+      "doors": true,
+      "struts": false,
+      "battery": true,
+      "turbo": false
+    },
+    "record": {
+      "score": 32031,
+      "people": 3,
+      "intact": 2,
+      "seconds": 31.28333333329836,
+      "seed": 0,
+      "route": "flooded / coast"
+    },
+    "resources": {
+      "used": [
+        0,
+        1
+      ],
+      "wetGrip": 0.8800000000000001
+    },
+    "turboTime": 0,
+    "distance": 0,
+    "doors": true,
+    "struts": false,
+    "progress": 3400.33447265625,
+    "wheels": [
+      {
+        "contact": true,
+        "normal": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        "lastTravel": -0.02197464704513552,
+        "lastAngle": 4.950947367337342e-15,
+        "travel": -0.02197464704513552,
+        "velocity": 0,
+        "spin": 9010.174792650943,
+        "previous": 9009.125738889366,
+        "angle": 4.405757811314647e-15,
+        "grip": 0.89,
+        "surface": "WET_ASPHALT"
+      },
+      {
+        "contact": true,
+        "normal": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        "lastTravel": -0.02197464704513552,
+        "lastAngle": 0,
+        "travel": -0.02197464704513552,
+        "velocity": 0,
+        "spin": 9010.174792650943,
+        "previous": 9009.125738889366,
+        "angle": 0,
+        "grip": 0.89,
+        "surface": "WET_ASPHALT"
+      },
+      {
+        "contact": true,
+        "normal": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        "lastTravel": -0.02197464704513552,
+        "lastAngle": 4.950947367337342e-15,
+        "travel": -0.02197464704513552,
+        "velocity": 0,
+        "spin": 9010.174792650943,
+        "previous": 9009.125738889366,
+        "angle": 4.405757811314647e-15,
+        "grip": 0.89,
+        "surface": "WET_ASPHALT"
+      },
+      {
+        "contact": true,
+        "normal": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        "lastTravel": -0.02197464704513552,
+        "lastAngle": 0,
+        "travel": -0.02197464704513552,
+        "velocity": 0,
+        "spin": 9010.174792650943,
+        "previous": 9009.125738889366,
+        "angle": 0,
+        "grip": 0.89,
+        "surface": "WET_ASPHALT"
+      }
+    ],
+    "radius": 0.3799999952316284,
+    "position": {
+      "x": 0.30626946687698364,
+      "y": 0.021974623203277588,
+      "z": -3400.33447265625
+    },
+    "speed": 23.88361744608685,
+    "steering": 1.4685859371048826e-14,
+    "yaw": 0.03190201889684083,
+    "grounded": 4,
+    "bodies": 223,
+    "colliders": 253,
+    "objects": 147,
+    "model": "VX8 • supplied GLB",
+    "dimensions": [
+      1.899999976158142,
+      1.4500000476837158,
+      4.5
+    ],
+    "drawCalls": 109,
+    "triangles": 102976,
+    "geometries": 223,
+    "textures": 42,
+    "storm": 0.9927808087274493,
+    "quality": "auto",
+    "camera": "chase",
+    "avgFrameMs": 18.677733313115013,
+    "p95": 33.400001525878906,
+    "inputs": [
+      "KeyW"
+    ]
+  }
+}

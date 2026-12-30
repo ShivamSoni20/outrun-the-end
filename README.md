@@ -74,3 +74,9 @@ See the [Phase 3 report](docs/PHASE-3-TEST-REPORT.md), [baseline audit](docs/PHA
 Run `npm run dev` to play. Hold R for one second to recover, then release before using it again. Each recovery costs three seconds. Camera response is adjustable in settings. Skip Arrival advances to the final comparison.
 
 See the [release checklist](docs/RELEASE-CHECKLIST.md) and [test report](docs/PHASE-4-TEST-REPORT.md). After building, `node scripts/verify4.mjs` runs a local preview and keyboard drives. `node scripts/review4.mjs phase4-pass3` captures diagnostic views.
+
+## Phase 5 local preview
+
+Run `npm ci` and `npm run dev`. Use the garage arrows to choose the supplied VX-8 or original Ranger. Drag the scene to orbit, scroll to zoom and use Factory to restore the current car's colors. Choose Start Engine and press W to start the ferry clock. Hold R for one second to recover at a three-second cost.
+
+[Release status](docs/PHASE-5-RELEASE-CHECKLIST.md) and [model licensing](docs/PHASE-5-ASSET-PIPELINE.md) describe the remaining work. No Ferrari is included.
