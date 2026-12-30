@@ -64,7 +64,8 @@ export class CarPhysics {
  const hit=this.world.physics.castRayAndGetNormal(ray,1.3,true,undefined,undefined,undefined,this.body);
  const w=this.wheels[index++];w.lastTravel=w.travel;w.lastAngle=w.angle;w.contact=!!hit;w.angle=z<0?this.steering*Math.min(.52,Math.atan2(2.65*steerRate,Math.max(1,Math.abs(this.speed)))):0;
  const travel=hit?T.MathUtils.clamp(.85-hit.timeOfImpact,-.12,.075):-.12;
- w.velocity=(travel-w.travel)/dt;w.travel=travel;
+ w.velocity=(travel-w.travel)/dt;
+ w.travel=T.MathUtils.damp(w.travel,travel,hit?90:24,dt);
  if(hit){
   w.normal.copy(hit.normal);this.grounded++;
   w.surface=this.world.ground.has(hit.collider.handle)?surface(baseX(-ray.origin.z)-ray.origin.x):
@@ -95,8 +96,12 @@ export class CarPhysics {
  this.world.physics.timestep=dt;this.world.physics.step();this.current.copy(this.body.translation());this.impact=0;
  const distance=(this.current.x-pos.x)*forward.x+(this.current.z-pos.z)*forward.z;
  this.spin+=distance/this.radius;
- for(const w of this.wheels){
-  w.previous=w.spin;w.spin+=distance/this.radius*(drift&&w.angle===0?1.04:1);
+ // Outside tires travel a longer arc than inside tires.
+ const yawStep=Math.atan2(Math.sin(this.yaw-this.previousYaw),Math.cos(this.yaw-this.previousYaw));
+ for(let i=0;i<this.wheels.length;i++){
+  const w=this.wheels[i];
+  const arc=distance+(i<2?-1:1)*this.trackHalf*yawStep;
+  w.previous=w.spin;w.spin+=arc/this.radius*(drift&&i%2===1?1.04:1);
  }
  const chassisCollider=this.body.collider(0);
  this.world.physics.contactPairsWith(chassisCollider,other=>{

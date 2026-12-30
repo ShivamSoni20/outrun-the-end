@@ -1,0 +1,15 @@
+#hud{position:absolute;inset:0;pointer-events:none;z-index:1}
+#navigation{position:absolute;left:max(18px,3.2vw);bottom:max(19px,3.2vh);width:clamp(108px,11vw,152px);height:auto;aspect-ratio:1;border-radius:50%;filter:drop-shadow(0 4px 14px #071019a6)}
+.parts{left:max(184px,calc(3.2vw + 164px));bottom:5vh}
+@media(max-width:900px){
+ #navigation{width:clamp(96px,17vw,128px);left:14px;bottom:15px}
+ .parts{left:126px;bottom:18px;gap:8px;font-size:8px}
+}
+@media(orientation:portrait) and (pointer:coarse){
+ #navigation{width:108px;left:12px;bottom:112px}
+ .parts{left:12px;bottom:83px;gap:6px;font-size:7px}
+}
+@media(max-height:600px) and (orientation:landscape){
+ #navigation{width:100px;left:12px;bottom:12px}
+ .parts{left:120px;bottom:18px}
+}

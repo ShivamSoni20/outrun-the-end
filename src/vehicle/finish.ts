@@ -8,15 +8,15 @@ export function finishVehicle(root:T.Object3D){
   const finish=(m:T.Material)=>{
    let copy=copies.get(m);if(copy)return copy;
    if(m instanceof T.MeshStandardMaterial&&/yellow/i.test(m.name)){
-    copy=new T.MeshPhysicalMaterial({color:m.color,metalness:.42,roughness:.2,clearcoat:1,
-     clearcoatRoughness:.16,map:m.map,normalMap:m.normalMap,envMapIntensity:1.25});
+    copy=new T.MeshPhysicalMaterial({color:m.color,metalness:.57,roughness:.235,clearcoat:1,
+     clearcoatRoughness:.095,map:m.map,normalMap:m.normalMap,envMapIntensity:1.25});
    }else{
     copy=m.clone();
     if(copy instanceof T.MeshStandardMaterial){
      copy.envMapIntensity=1.1;
      if(/rubber|tyre|tire/i.test(copy.name)){copy.roughness=.87;copy.metalness=.02;}
      if(/alloy|rim|chrome/i.test(copy.name)){copy.roughness=.28;copy.metalness=.85;}
-     if(/smoke|glass/i.test(copy.name)){copy.transparent=true;copy.opacity=.55;copy.depthWrite=false;copy.color.setHex(0x536d80);}
+     if(/smoke|glass/i.test(copy.name)){copy.transparent=true;copy.roughness=.105;copy.envMapIntensity=1.65;copy.opacity=.66;copy.depthWrite=false;copy.color.setHex(0x536d80);}
     }
    }
    copy.name=m.name;copies.set(m,copy);return copy;

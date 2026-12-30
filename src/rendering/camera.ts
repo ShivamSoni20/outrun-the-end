@@ -7,6 +7,7 @@ import {World} from '../world/world';
 export type CameraMode='chase'|'hood'|'rear';
 export class CameraRig {
  mode:CameraMode='chase';garageView=0;inspection=0;transition=0;distance=6.4;showcase=false;compare=false;
+ private roll=0;
  private velocity=new T.Vector3();private desired=new T.Vector3();private aim=new T.Vector3();
  private origin=new T.Vector3();private rayDir=new T.Vector3();private look=new T.Vector3();
  private up=new T.Vector3(0,1,0);private forward=new T.Vector3();private right=new T.Vector3();
@@ -95,7 +96,8 @@ export class CameraRig {
    this.camera.rotateZ(Math.sin(this.landing*12)*this.landing*.008*shake);
   }
   this.landing*=Math.exp(-dt*9);
-  this.camera.rotateZ(reduced?0:-chassis.steering*.009*shake);
+  this.roll=reduced||changed||run.phase!=='driving'?0:T.MathUtils.damp(this.roll,-chassis.steering*.009*shake,7,dt);
+  this.camera.rotateZ(this.roll);
   this.camera.fov=T.MathUtils.damp(this.camera.fov,fov,5,dt);this.camera.updateProjectionMatrix();
   this.previousPhase=run.phase;this.lastCar.copy(pos);
  }

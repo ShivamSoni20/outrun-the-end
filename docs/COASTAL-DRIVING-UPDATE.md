@@ -20,3 +20,9 @@ The city and forest remain procedurally generated. Some facades repeat, distant 
 
 Run npm run build, npm test and npm run test:e2e to check the project. The scripts/benchmark-coastal.mjs and scripts/studio-coastal.mjs scripts capture performance and views after a build.
 
+
+## HUD navigation update
+
+The centered Q/E selection card has been removed from gameplay. Context actions remain available through the Q and E keyboard keys. Choice windows continue at normal simulation speed. A round route map now sits at the lower-left and follows the selected route ahead of the vehicle.
+
+A direct Chrome preview confirmed the map canvas is visible at 100 by 100 CSS pixels on a 960 by 540 viewport. The central choice element is absent and the page reported no JavaScript errors. See [navigation capture](../artifacts/coastal-review/navigation.jpg). The production build passed after the change.

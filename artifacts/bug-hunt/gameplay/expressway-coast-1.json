@@ -1,0 +1,205 @@
+{
+  "quality": "high",
+  "name": "expressway-coast-1",
+  "first": "expressway",
+  "second": "coast",
+  "seed": 0,
+  "requestedPeople": [
+    "Maya",
+    "Sofia",
+    "Noah"
+  ],
+  "spend": "all",
+  "wallSeconds": 93.227,
+  "events": [
+    "choices {\"first\":null,\"second\":null}",
+    "100 km/h at 4.350 seconds",
+    "zone opening at 313",
+    "aboard Maya",
+    "choices {\"first\":\"expressway\",\"second\":null}",
+    "aboard Maya,Sofia",
+    "choices {\"first\":\"expressway\",\"second\":\"coast\"}",
+    "zone gate at 2363",
+    "aboard Maya,Sofia,Noah",
+    "zone turbo at 2862",
+    "choices {\"first\":\"expressway\",\"second\":\"coast\",\"service\":true}"
+  ],
+  "errors": [],
+  "state": {
+    "poseEpoch": 2,
+    "phase": "results",
+    "seconds": 86.8333333332943,
+    "hp": 70,
+    "route": "rails",
+    "mode": "full",
+    "seed": 0,
+    "choices": {
+      "first": "expressway",
+      "second": "coast",
+      "service": true
+    },
+    "zone": null,
+    "gate": "open",
+    "passengers": [
+      "Maya",
+      "Sofia",
+      "Noah"
+    ],
+    "boarding": {
+      "holding": null,
+      "elapsed": 0,
+      "lateral": -0.7091568893823839,
+      "s": 3401.106689453125,
+      "speed": 77.18434713418878
+    },
+    "parts": {
+      "doors": false,
+      "struts": true,
+      "battery": false,
+      "turbo": false
+    },
+    "record": {
+      "score": 31086,
+      "people": 3,
+      "intact": 1,
+      "seconds": 86.8333333332943,
+      "seed": 0,
+      "route": "expressway / coast / service lane"
+    },
+    "resources": {
+      "used": [
+        0,
+        1
+      ],
+      "wetGrip": 0.8
+    },
+    "turboTime": 0,
+    "distance": 0,
+    "doors": false,
+    "struts": true,
+    "progress": 3401.106689453125,
+    "wheels": [
+      {
+        "contact": true,
+        "normal": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        "lastTravel": -0.021975660324096702,
+        "lastAngle": -0.0026925159489749437,
+        "travel": -0.021975660324096702,
+        "velocity": 0,
+        "spin": 8998.692074786957,
+        "previous": 8995.310766801505,
+        "angle": -0.003193497339099898,
+        "grip": 0.89,
+        "surface": "WET_ASPHALT"
+      },
+      {
+        "contact": true,
+        "normal": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        "lastTravel": -0.021975660324096702,
+        "lastAngle": 0,
+        "travel": -0.021975660324096702,
+        "velocity": 0,
+        "spin": 8998.692074786957,
+        "previous": 8995.310766801505,
+        "angle": 0,
+        "grip": 0.89,
+        "surface": "WET_ASPHALT"
+      },
+      {
+        "contact": true,
+        "normal": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        "lastTravel": -0.021975660324096702,
+        "lastAngle": -0.0026925159489749437,
+        "travel": -0.021975660324096702,
+        "velocity": 0,
+        "spin": 8998.692074786957,
+        "previous": 8995.310766801505,
+        "angle": -0.003193497339099898,
+        "grip": 0.89,
+        "surface": "WET_ASPHALT"
+      },
+      {
+        "contact": true,
+        "normal": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        "lastTravel": -0.021975660324096702,
+        "lastAngle": 0,
+        "travel": -0.021975660324096702,
+        "velocity": 0,
+        "spin": 8998.692074786957,
+        "previous": 8995.310766801505,
+        "angle": 0,
+        "grip": 0.89,
+        "surface": "WET_ASPHALT"
+      }
+    ],
+    "radius": 0.3799999952316284,
+    "position": {
+      "x": -0.11824281513690948,
+      "y": 0.02197563648223877,
+      "z": -3401.106689453125
+    },
+    "speed": 77.18434713418878,
+    "steering": -0.4800512246308023,
+    "yaw": 0.03341063067125654,
+    "grounded": 4,
+    "traffic": [
+      {
+        "station": 56.59999999999911,
+        "visible": false,
+        "enabled": false
+      },
+      {
+        "station": 754.2000000000453,
+        "visible": false,
+        "enabled": false
+      },
+      {
+        "station": 1581.23333333339,
+        "visible": false,
+        "enabled": false
+      },
+      {
+        "station": 2555.533333333474,
+        "visible": false,
+        "enabled": false
+      }
+    ],
+    "bodies": 414,
+    "colliders": 444,
+    "objects": 152,
+    "model": "VX8 • supplied GLB",
+    "dimensions": [
+      1.899999976158142,
+      1.4500000476837158,
+      4.5
+    ],
+    "drawCalls": 91,
+    "triangles": 153428,
+    "geometries": 243,
+    "textures": 45,
+    "storm": 0.9928516970528455,
+    "quality": "high",
+    "camera": "chase",
+    "avgFrameMs": 16.673497576552094,
+    "p95": 33.20000076293945,
+    "inputs": [
+      "KeyW"
+    ]
+  }
+}

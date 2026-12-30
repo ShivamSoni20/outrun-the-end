@@ -1,0 +1,358 @@
+[
+  {
+    "width": 1920,
+    "height": 1080,
+    "quality": "auto",
+    "timing": {
+      "frames": 592,
+      "elapsedMs": 12016,
+      "fps": 49.2676431424767,
+      "median": 16.700000000000728,
+      "p99": 49.900000000001455,
+      "over33": 109,
+      "over50": 5,
+      "p95Ms": 33.39999999999782,
+      "maxMs": 100.10000000000218,
+      "heapBytes": 62532564
+    },
+    "snapshot": {
+      "poseEpoch": 3,
+      "phase": "driving",
+      "seconds": 164.74999999999025,
+      "hp": 100,
+      "route": "undecided",
+      "mode": "full",
+      "seed": 0,
+      "choices": {
+        "first": null,
+        "second": null
+      },
+      "zone": null,
+      "gate": "pending",
+      "passengers": [],
+      "boarding": {
+        "holding": null,
+        "elapsed": 0,
+        "lateral": -0.020186094339113225,
+        "s": 278.7532653808594,
+        "speed": 13.299587044643175
+      },
+      "parts": {
+        "doors": true,
+        "struts": true,
+        "battery": true,
+        "turbo": true
+      },
+      "record": null,
+      "resources": {
+        "used": [],
+        "wetGrip": 0.8
+      },
+      "turboTime": 0,
+      "distance": 3139.786857824763,
+      "doors": true,
+      "struts": true,
+      "progress": 279.5552673339844,
+      "wheels": [
+        {
+          "contact": true,
+          "normal": {
+            "x": 0,
+            "y": 0.9994858503341675,
+            "z": 0.032063499093055725
+          },
+          "lastTravel": 0.06869981343383826,
+          "lastAngle": 0,
+          "travel": 0.06955381706330864,
+          "velocity": 0.06595727513120236,
+          "spin": 35.543879330684014,
+          "previous": 34.95577658912938,
+          "angle": 0,
+          "grip": 1,
+          "surface": "DRY_ASPHALT"
+        },
+        {
+          "contact": true,
+          "normal": {
+            "x": 0,
+            "y": 0.9995633959770203,
+            "z": 0.02954709343612194
+          },
+          "lastTravel": -0.01311083390214266,
+          "lastAngle": 0,
+          "travel": -0.012724006493712348,
+          "velocity": 0.029875847040545557,
+          "spin": 35.543879330684014,
+          "previous": 34.95577658912938,
+          "angle": 0,
+          "grip": 1,
+          "surface": "DRY_ASPHALT"
+        },
+        {
+          "contact": true,
+          "normal": {
+            "x": 0,
+            "y": 0.9994858503341675,
+            "z": 0.032063499093055725
+          },
+          "lastTravel": 0.06297388330643516,
+          "lastAngle": 0,
+          "travel": 0.06365508419819646,
+          "velocity": 0.0526111986964084,
+          "spin": 35.543879330684014,
+          "previous": 34.95577658912938,
+          "angle": 0,
+          "grip": 1,
+          "surface": "DRY_ASPHALT"
+        },
+        {
+          "contact": true,
+          "normal": {
+            "x": 0,
+            "y": 0.9995633959770203,
+            "z": 0.02954709343612194
+          },
+          "lastTravel": -0.018591974139352263,
+          "lastAngle": 0,
+          "travel": -0.018205180362930652,
+          "velocity": 0.029873249539112967,
+          "spin": 35.543879330684014,
+          "previous": 34.95577658912938,
+          "angle": 0,
+          "grip": 1,
+          "surface": "DRY_ASPHALT"
+        }
+      ],
+      "radius": 0.3799999952316284,
+      "position": {
+        "x": 15.504796981811523,
+        "y": 0.4824836850166321,
+        "z": -278.9753112792969
+      },
+      "speed": 13.411861282388044,
+      "steering": 0,
+      "yaw": -0.1133185438080013,
+      "grounded": 4,
+      "traffic": [
+        {
+          "station": 56.166666666665776,
+          "visible": false,
+          "enabled": false
+        },
+        {
+          "station": 555,
+          "visible": false,
+          "enabled": false
+        },
+        {
+          "station": 1410,
+          "visible": false,
+          "enabled": false
+        },
+        {
+          "station": 2710,
+          "visible": false,
+          "enabled": false
+        }
+      ],
+      "bodies": 412,
+      "colliders": 442,
+      "objects": 153,
+      "model": "VX8 • supplied GLB",
+      "dimensions": [
+        1.899999976158142,
+        1.4500000476837158,
+        4.5
+      ],
+      "drawCalls": 148,
+      "triangles": 291480,
+      "geometries": 157,
+      "textures": 32,
+      "storm": 0,
+      "quality": "auto",
+      "camera": "chase",
+      "avgFrameMs": 16.67233841379564,
+      "p95": 16.899999618530273,
+      "inputs": []
+    },
+    "errors": []
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "quality": "low",
+    "timing": {
+      "frames": 581,
+      "elapsedMs": 12016.199999999999,
+      "fps": 48.351392287079115,
+      "median": 16.700000000000728,
+      "p99": 33.599999999998545,
+      "over33": 134,
+      "over50": 2,
+      "p95Ms": 33.399999999999636,
+      "maxMs": 99.89999999999964,
+      "heapBytes": 66395500
+    },
+    "snapshot": {
+      "poseEpoch": 3,
+      "phase": "driving",
+      "seconds": 164.7833333333236,
+      "hp": 100,
+      "route": "undecided",
+      "mode": "full",
+      "seed": 0,
+      "choices": {
+        "first": null,
+        "second": null
+      },
+      "zone": null,
+      "gate": "pending",
+      "passengers": [],
+      "boarding": {
+        "holding": null,
+        "elapsed": 0,
+        "lateral": -0.018890559375551064,
+        "s": 278.3107604980469,
+        "speed": 13.074911860482237
+      },
+      "parts": {
+        "doors": true,
+        "struts": true,
+        "battery": true,
+        "turbo": true
+      },
+      "record": null,
+      "resources": {
+        "used": [],
+        "wetGrip": 0.8
+      },
+      "turboTime": 0,
+      "distance": 3139.786857824763,
+      "doors": true,
+      "struts": true,
+      "progress": 279.5552673339844,
+      "wheels": [
+        {
+          "contact": true,
+          "normal": {
+            "x": 0,
+            "y": 0.9995235204696655,
+            "z": 0.030865291133522987
+          },
+          "lastTravel": 0.06725978516859572,
+          "lastAngle": 0,
+          "travel": 0.06799277819969891,
+          "velocity": 0.05661126177146231,
+          "spin": 34.36735012968044,
+          "previous": 33.78377489810503,
+          "angle": 0,
+          "grip": 1,
+          "surface": "DRY_ASPHALT"
+        },
+        {
+          "contact": true,
+          "normal": {
+            "x": 0,
+            "y": 0.9995633959770203,
+            "z": 0.02954709343612194
+          },
+          "lastTravel": -0.01397291762535436,
+          "lastAngle": 0,
+          "travel": -0.013527728959188544,
+          "velocity": 0.03438326293507862,
+          "spin": 34.36735012968044,
+          "previous": 33.78377489810503,
+          "angle": 0,
+          "grip": 1,
+          "surface": "DRY_ASPHALT"
+        },
+        {
+          "contact": true,
+          "normal": {
+            "x": 0,
+            "y": 0.9995235204696655,
+            "z": 0.030865291133522987
+          },
+          "lastTravel": 0.06153387310285452,
+          "lastAngle": 0,
+          "travel": 0.06226681350937627,
+          "velocity": 0.05660719741637399,
+          "spin": 34.36735012968044,
+          "previous": 33.78377489810503,
+          "angle": 0,
+          "grip": 1,
+          "surface": "DRY_ASPHALT"
+        },
+        {
+          "contact": true,
+          "normal": {
+            "x": 0,
+            "y": 0.9995633959770203,
+            "z": 0.02954709343612194
+          },
+          "lastTravel": -0.019453439142245933,
+          "lastAngle": 0,
+          "travel": -0.019008718468192354,
+          "velocity": 0.034347118493250756,
+          "spin": 34.36735012968044,
+          "previous": 33.78377489810503,
+          "angle": 0,
+          "grip": 1,
+          "surface": "DRY_ASPHALT"
+        }
+      ],
+      "radius": 0.3799999952316284,
+      "position": {
+        "x": 15.454244613647461,
+        "y": 0.47002094984054565,
+        "z": -278.5310974121094
+      },
+      "speed": 13.187270575167815,
+      "steering": 0,
+      "yaw": -0.1133185438080013,
+      "grounded": 4,
+      "traffic": [
+        {
+          "station": 56.166666666665776,
+          "visible": false,
+          "enabled": false
+        },
+        {
+          "station": 555,
+          "visible": false,
+          "enabled": false
+        },
+        {
+          "station": 1410,
+          "visible": false,
+          "enabled": false
+        },
+        {
+          "station": 2710,
+          "visible": false,
+          "enabled": false
+        }
+      ],
+      "bodies": 412,
+      "colliders": 442,
+      "objects": 153,
+      "model": "VX8 • supplied GLB",
+      "dimensions": [
+        1.899999976158142,
+        1.4500000476837158,
+        4.5
+      ],
+      "drawCalls": 150,
+      "triangles": 299652,
+      "geometries": 157,
+      "textures": 32,
+      "storm": 0,
+      "quality": "low",
+      "camera": "chase",
+      "avgFrameMs": 20.24353085081769,
+      "p95": 33.29999923706055,
+      "inputs": []
+    },
+    "errors": []
+  }
+]

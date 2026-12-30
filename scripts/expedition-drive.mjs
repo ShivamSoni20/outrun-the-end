@@ -9,14 +9,14 @@ const spend=args.spend??'none',name=args.name??first+'-'+second+'-'+seed;
 const output=args.out??'artifacts/phase2';
 const base=s=>22*(1-Math.cos(Math.max(0,s-50)/180))-offset(s,3090,3300,22);
 function offset(s,a,b,h){return s<=a||s>=b?0:h*Math.sin(Math.PI*(s-a)/(b-a))**2;}
-const browser=await chromium.launch({channel:'chrome',headless:true});
-const page=await browser.newPage({viewport:{width:800,height:450},recordVideo:args.video==='yes'?{dir:output,size:{width:800,height:450}}:undefined});
+const browser=await chromium.launch({args:process.env.OUTRUN_GPU==='performance'?['--force-high-performance-gpu','--use-angle=d3d11']:[],channel:'chrome',headless:true});
+const page=await browser.newPage({viewport:process.env.FULL_HD?{width:1920,height:1080}:{width:800,height:450},recordVideo:args.video==='yes'?{dir:output,size:{width:800,height:450}}:undefined});
 const errors=[],events=[],shots=new Set(),held=new Set();page.on('pageerror',e=>errors.push(e.message));
 page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
 fs.mkdirSync(output,{recursive:true});
 const key=async(k,on)=>{if(on&&!held.has(k)){await page.keyboard.down(k);held.add(k);}else if(!on&&held.has(k)){await page.keyboard.up(k);held.delete(k);}};
 try{
- await page.goto(args.url??'http://127.0.0.1:4173');await page.waitForFunction(()=>window.outrun);
+ await page.goto(args.url??'http://127.0.0.1:4173');await page.waitForFunction(()=>window.outrun,undefined,{timeout:90000});
  if(process.env.ITALIA==='1'){
   await page.click('[aria-label="Next vehicle"]');
   await page.getByLabel('Body',{exact:true}).fill('#136cdd');
@@ -28,7 +28,16 @@ try{
  await page.locator('#quality').selectOption(args.quality??'low');
  for(let i=0;i<seed;i++)await page.getByRole('button',{name:'CHANGE PATTERN'}).click();
  await page.screenshot({path:output+'/'+name+'-garage.jpg',type:'jpeg',quality:85});
+ const display=await page.evaluate(()=>{
+  const gl=document.querySelector('#game').getContext('webgl2');
+  const info=gl.getExtension('WEBGL_debug_renderer_info');
+  return {gpu:info?gl.getParameter(info.UNMASKED_RENDERER_WEBGL):null,width:gl.drawingBufferWidth,height:gl.drawingBufferHeight};
+ });
  await page.getByRole('button',{name:'START ENGINE'}).click();
+ await page.evaluate(()=>{
+  const times=window.driveFrames=[];
+  requestAnimationFrame(function tick(t){if(window.driveFrames){times.push(t);requestAnimationFrame(tick)}});
+ });
  let stalled=0;
  let lastZone=null,lastPeople='',lastChoice='',state=initial;const start=Date.now(),trace=[];let traceAt=-1;
  while(Date.now()-start<350000){
@@ -82,20 +91,25 @@ try{
   }
   await key('w',gas);await key('s',brake);await key('f',board);
   for(const [label,at] of [['first-fork',820],['district-one',1150],['second-fork',1620],['district-two',1850],['gate',2400],['bridge',2900],['harbour',3330]]){
-   if(s>=at&&!shots.has(label)){shots.add(label);await page.screenshot({path:output+'/'+name+'-'+label+'.jpg',type:'jpeg',quality:85});}
+   if(!process.env.PROFILE_DRIVE&&s>=at&&!shots.has(label)){shots.add(label);await page.screenshot({path:output+'/'+name+'-'+label+'.jpg',type:'jpeg',quality:85});}
   }
   const choice=JSON.stringify(state.choices);if(choice!==lastChoice){lastChoice=choice;events.push('choices '+choice);}
   if(Math.floor(s/50)!==traceAt){traceAt=Math.floor(s/50);trace.push({s:Math.round(s),x:+x.toFixed(2),yaw:+state.yaw.toFixed(3),speed:+v.toFixed(1),hp:Math.round(state.hp),seconds:Math.round(state.seconds),drawCalls:state.drawCalls,triangles:state.triangles,p95:state.p95});}
   await page.waitForTimeout(42);
  }
  for(const k of [...held])await key(k,false);
+ const timing=await page.evaluate(()=>{
+  const frames=window.driveFrames;delete window.driveFrames;
+  const dt=frames.slice(1).map((v,i)=>v-frames[i]).sort((a,b)=>a-b);
+  return {hitches:frames.flatMap((t,i)=>i&&t-frames[i-1]>20?[[t-frames[0],t-frames[i-1]]]:[]),frames:dt.length,fps:1000*dt.length/(frames.at(-1)-frames[0]),p95:dt[Math.floor(dt.length*.95)],p99:dt[Math.floor(dt.length*.99)],over20:dt.filter(v=>v>20).length,max:dt.at(-1)};
+ });
  const wallSeconds=(Date.now()-start)/1000;
  // Allow the result panel and camera transition to settle for visual evidence.
  await page.waitForTimeout(1200);
  await page.screenshot({path:output+'/'+name+'-result.jpg',type:'jpeg',quality:85});
  await page.waitForTimeout(9100);
  await page.screenshot({path:output+'/'+name+'-ending.jpg',type:'jpeg',quality:85});
- const report={quality:args.quality??"low",name,first,second,seed,requestedPeople:people,spend,wallSeconds,events,errors,state};
+ const report={display,timing,quality:args.quality??"low",name,first,second,seed,requestedPeople:people,spend,wallSeconds,events,errors,state};
  fs.writeFileSync(output+'/'+name+'-trace.json',JSON.stringify(trace,null,2));
  fs.writeFileSync(output+'/'+name+'.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));
  if(state.phase!=='results'||!state.record||state.choices.first!==first||state.choices.second!==second||people.some(p=>!state.passengers.includes(p))||errors.length)process.exitCode=1;

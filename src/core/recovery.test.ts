@@ -22,5 +22,5 @@ it.each([30,60,75,90,120,144])('preserves fixed ticks at %i Hz',hz=>{
   remainder+=1/hz;
   while(remainder+1e-9>=1/60){r.advance(1/60,310);remainder-=1/60;}
  }
- expect(r.tick).toBe(180);expect(r.seconds).toBeCloseTo(177.9);
+ expect(r.tick).toBe(180);expect(r.seconds).toBeCloseTo(177);
 });

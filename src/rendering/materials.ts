@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {relief} from './finishes';
 
 // All textures are generated locally and shared by every road section.
 function noise(seed:number){let n=seed>>>0;return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;};}
@@ -13,6 +14,7 @@ export function roadUV(g:T.BufferGeometry){
  g.setAttribute('uv',new T.BufferAttribute(uv,2));return g;
 }
 export class SurfaceLibrary {
+ private rain={value:new T.Vector2()};
  readonly asphalt:T.MeshStandardMaterial;
  readonly concrete:T.MeshStandardMaterial;
  private textures:T.Texture[]=[];
@@ -21,10 +23,13 @@ export class SurfaceLibrary {
   const cc=colour.getContext('2d')!,hc=height.getContext('2d')!,rc=rough.getContext('2d')!;
   const ci=cc.createImageData(size,size),hi=hc.createImageData(size,size),ri=rc.createImageData(size,size);
   for(let i=0;i<size*size;i++){
-   const grain=r(),v=38+grain*24+(r()>0.985?24:0),h=100+grain*50;
+   const grain=r(),u=i%size/size*Math.PI*2,t=i/size/size*Math.PI*2;
+   const wear=Math.sin(3*u+.25*Math.sin(t))*3+Math.cos(t*4+u)*2;
+   const grit=r()>.965?32:0;
+   const v=31+grain*25+grit+wear,h=90+grain*68+grit;
    ci.data.set([v*0.87,v*0.99,v*1.08,255],i*4);
    hi.data.set([h,h,h,255],i*4);const x=i%size,y=Math.floor(i/size);
-   const pool=Math.sin(x*.036+Math.cos(y*.04))+Math.cos(y*.057+Math.sin(x*.012)*2)+Math.sin((x+y)*.024);
+   const pool=Math.sin(u*2+Math.cos(t*3))+Math.cos(t*4+Math.sin(u)*2)+Math.sin((u+t)*2);
    const q=135+grain*65-75*Math.min(1,Math.max(0,pool-1.12));ri.data.set([q,q,q,255],i*4);
   }
   cc.putImageData(ci,0,0);hc.putImageData(hi,0,0);rc.putImageData(ri,0,0);
@@ -54,11 +59,23 @@ export class SurfaceLibrary {
    ni.data.set([(dx/l*.5+.5)*255,(dy/l*.5+.5)*255,(1/l*.5+.5)*255,255],(y*size+x)*4);
   }nc.putImageData(ni,0,0);
   const map=texture(colour,true),norm=texture(normal),roughMap=texture(rough);this.textures.push(map,norm,roughMap);
-  this.asphalt=new T.MeshStandardMaterial({map,normalMap:norm,normalScale:new T.Vector2(.16,.16),
+  this.asphalt=new T.MeshStandardMaterial({map,normalMap:norm,normalScale:new T.Vector2(.32,.32),
    roughnessMap:roughMap,roughness:.82,metalness:.08});
-  this.concrete=new T.MeshStandardMaterial({color:0x73838a,roughness:.86,normalMap:norm,normalScale:new T.Vector2(.15,.15)});
+  this.asphalt.onBeforeCompile=shader=>{
+   shader.uniforms.rain=this.rain;
+   shader.fragmentShader='uniform vec2 rain;\n'+shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+    if(rain.y>.28 && length(vViewPosition)<26.){
+     vec2 cell=vNormalMapUv*44.;
+     vec2 id=floor(cell);
+     float phase=fract(dot(id,vec2(.3151,.7549))+rain.x*1.75);
+     vec2 delta=fract(cell)-.5;
+     float ring=1.-smoothstep(.01,.065,abs(length(delta)-phase*.46));
+     normal=normalize(normal+vec3(delta.x,delta.y,0.)*ring*(1.-phase)*rain.y*.82);
+    }`);
+  };
+  this.concrete=new T.MeshStandardMaterial({color:0x73838a,roughness:.86,...relief('concrete'),normalScale:new T.Vector2(.42,.42)});
  }
- wet(amount:number){this.asphalt.roughness=.84-amount*.54;this.asphalt.metalness=.06+amount*.12;}
+ wet(amount:number,time=0){this.rain.value.set(time,amount);this.asphalt.roughness=.94-amount*.53;this.asphalt.metalness=.06+amount*.12;}
  dispose(){this.asphalt.dispose();this.concrete.dispose();this.textures.forEach(t=>t.dispose());}
 }
 

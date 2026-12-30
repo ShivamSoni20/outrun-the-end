@@ -8,64 +8,49 @@ export function landscapeMap(name:string){
  return tex;
 }
 
+// Needle silhouettes are baked once into a mipmapped bough texture. Each
+// branch fans out in 3D from the central trunk, including the far canopy.
 export function evergreen(){
  let seed=173;
- const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
- const pieces:T.BufferGeometry[]=[];
- function part(g:T.BufferGeometry,pos:T.Vector3,q:T.Quaternion,scale:T.Vector3,color:number){
-  const geo=g.index?g.toNonIndexed():g.clone();
-  geo.applyMatrix4(new T.Matrix4().compose(pos,q,scale));
-  const c=new T.Color(color),count=geo.getAttribute('position').count,colors=new Float32Array(count*3);
-  for(let i=0;i<count;i++)c.toArray(colors,i*3);
-  geo.setAttribute('color',new T.BufferAttribute(colors,3));pieces.push(geo);
+ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const c=document.createElement('canvas');c.width=512;c.height=512;
+ const ctx=c.getContext('2d')!;
+ ctx.fillStyle='#866448';ctx.fillRect(0,0,18,512);
+ function stroke(x:number,y:number,u:number,v:number,width:number,color:string){
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();
  }
- const up=new T.Vector3(0,1,0),identity=new T.Quaternion();
- const twig=new T.CylinderGeometry(.48,1,1,5);
- const tuft=new T.IcosahedronGeometry(1,0);
- function branch(a:T.Vector3,b:T.Vector3,r:number){
-  const d=b.clone().sub(a);
-  part(twig,a.clone().lerp(b,.5),new T.Quaternion().setFromUnitVectors(up,d.clone().normalize()),
-   new T.Vector3(r,d.length(),r),0x76573b);
- }
- branch(new T.Vector3(0,0,0),new T.Vector3(.016,.98,0),.018);
- for(let tier=0;tier<5;tier++){
-  const h=.24+tier*.145,reach=.235*(1-tier*.16);
-  for(let j=0;j<5;j++){
-   const a=j*Math.PI*2/5+tier*2.4,r=reach*(.82+random()*.28);
-   const base=new T.Vector3(0,h+.035,0),tip=new T.Vector3(Math.cos(a)*r,h,Math.sin(a)*r);
-   branch(base,tip,.006*(1-tier*.12));
-   const dir=tip.clone().sub(base).normalize();
-   const q=new T.Quaternion().setFromUnitVectors(up,dir);
-   part(tuft,base.clone().lerp(tip,.67),q,new T.Vector3(r*.31,r*.68,r*.31),
-    [0x254a35,0x315b40,0x40684a][Math.floor(random()*3)]);
+ stroke(266,512,266,0,8,'#715338');
+ for(let i=0;i<160;i++){
+  const y=rand()*503,side=i%2?1:-1;
+  const span=side*(20+204*Math.pow(y/512,.6))*(.6+.4*rand());
+  const dy=-y*(.11+.18*rand());
+  stroke(266,y,266+span,y+dy,5,'#32452a');
+  for(let k=0;k<45;k++){
+   const t=rand(),x=266+t*span,b=y+t*dy;
+   stroke(x,b,x+side*(5+rand()*18),b-5-rand()*34,2+rand()*4,['#27462c','#426437','#527e46','#718d49'][Math.floor(rand()*4)]);
   }
  }
- part(tuft,new T.Vector3(.014,.94,0),identity,new T.Vector3(.031,.09,.031),0x4b7050);
- const geo=mergeGeometries(pieces)!;
- for(const p of pieces)p.dispose();
- return {geo,mat:new T.MeshStandardMaterial({vertexColors:true,roughness:1,flatShading:true})};
-}
-
-export function distantEvergreen(){
- const positions:number[]=[],indices:number[]=[],colors:number[]=[];
- const palette=[0x31543b,0x284735,0x456649];
- for(let tier=0;tier<5;tier++){
-  const y=.22+tier*.15,r=.235*(1-tier*.16),base=positions.length/3;
-  const c=new T.Color(palette[tier%3]);
-  for(let j=0;j<8;j++){
-   const a=j*Math.PI/4+tier*.72,rad=r*(.82+.18*Math.cos(j*2.7+tier));
-   positions.push(Math.cos(a)*rad,y+.035*(j%2),Math.sin(a)*rad);
-   colors.push(c.r,c.g,c.b);
+ const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+ function canopy(tiers:number,arms:number){
+  const g=new T.CylinderGeometry(.005,.018,.98,7,1,true).translate(0,.49,0);
+  const uv=g.getAttribute('uv');
+  for(let i=0;i<uv.count;i++)uv.setX(i,.01+uv.getX(i)*.016);
+  const pieces:T.BufferGeometry[]=[g];
+  for(let tier=0;tier<tiers;tier++)for(let j=0;j<arms;j++){
+   const t=tier/tiers,a=tier*2.4+j*2*Math.PI/arms+rand()*.2;
+   const h=.18+t*.81,r=(.25-.19*t)*(.8+rand()*.35);
+   const branch=new T.PlaneGeometry(1,1,2,1);
+   const p=branch.getAttribute('position'),uv=branch.getAttribute('uv');
+   for(let i=0;i<p.count;i++){
+    const u=p.getX(i),v=p.getY(i)+.5;
+    const out=r*(v+.05),side=r*u*1.34;
+    p.setXYZ(i,out*Math.cos(a)-side*Math.sin(a),h+v*(.15*t-.096)-Math.abs(u)*r*.95,out*Math.sin(a)+side*Math.cos(a));
+    uv.setX(i,.044+uv.getX(i)*.956);
+   }
+   branch.computeVertexNormals();pieces.push(branch);
   }
-  positions.push(0,Math.min(1,y+.27),0,0,y,0);
-  colors.push(c.r,c.g,c.b,c.r,c.g,c.b);
-  for(let j=0;j<8;j++){
-   const k=base+j,n=base+(j+1)%8;
-   indices.push(k,n,base+8,n,k,base+9);
-  }
+  const geo=mergeGeometries(pieces)!;pieces.forEach(p=>p.dispose());return geo;
  }
- const g=new T.BufferGeometry();
- g.setAttribute('position',new T.Float32BufferAttribute(positions,3));
- g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
- g.setIndex(indices);g.computeVertexNormals();return g;
+ const mat=new T.MeshLambertMaterial({map,side:T.DoubleSide,alphaTest:.33,alphaToCoverage:true});
+ return {geo:canopy(10,7),far:canopy(6,5),mat};
 }

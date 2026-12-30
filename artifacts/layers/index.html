@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Port Azure • Visual review</title>
+<style>
+*{box-sizing:border-box}body{background:#0c151c;color:#eef2ef;font:16px/1.5 system-ui;margin:0 auto;padding:4vw;max-width:1440px}h1{font-size:clamp(30px,5vw,66px);letter-spacing:-.05em;margin:.15em 0}small,b,a{color:#ffc367}small,b{font-weight:750;text-transform:uppercase;letter-spacing:.15em;font-size:12px}p{color:#afc2cd;max-width:75ch}nav{display:flex;flex-wrap:wrap;gap:8px;margin:25px 0}select,button{cursor:pointer;color:inherit;background:#1a2b36;border:1px solid #304653;padding:10px 16px;border-radius:5px;font:inherit}button[aria-pressed=true]{background:#ffc367;color:#09121b}figure{position:relative;aspect-ratio:16/9;margin:0;overflow:hidden}img{position:absolute;width:100%;height:100%;inset:0}#old{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}#line{position:absolute;top:0;height:100%;left:var(--cut);width:2px;background:#fff}input{width:100%;accent-color:#ffc367;cursor:ew-resize}footer{display:flex;justify-content:space-between;margin-top:12px}
+</style>
+<small>Outrun the End &nbsp; / &nbsp; Port Azure</small><h1>Visual comparison</h1>
+<p>Choose a view and drag the slider to compare game captures. The camera settles in real time, so the timer, moving scenery and camera pose can vary slightly. Each pair shows the combined changes at that location.</p>
+<label>Left image &nbsp;<select id="version"><option value="after">Previous build</option><option value="before">Original build</option></select></label> &nbsp; • &nbsp; Right image &nbsp; <b>Current Ultra</b>
+<nav></nav>
+<figure style="--cut:50%"><img id="new" alt="Updated game"><img id="old" alt="Original game"><div id="line"></div></figure>
+<footer><a id="before">Before</a><b>Slide to compare</b><a id="after">Current Ultra</a></footer>
+<input type="range" aria-label="Amount of original image" value="50"><p id="note"></p>
+<script>
+const items=[
+['flood','Flooded street','Water over the lane, wave highlights, pavement joints and storefronts.'],
+['city','City','Blender storefront frames, canopies and street furniture.'],
+['road','Road','Asphalt grain, roughness and pavement edges.'],
+['grass','Meadow','Denser grass clusters, rolling ground and shaded grass blades.'],
+['garage','Garage','Vehicle finish under the studio lights.'],
+['tunnel','Tunnel','Curved ceiling returns, side conduits and recessed lights.'],
+['coast','Coast','Water shading, sky tint and shoreline highlights.'],
+['bridge','Bridge','Bracing between the suspension towers.'],
+['storm','Storm','Distance fog, wet surfaces and storm lighting.']];
+const get=id=>document.getElementById(id);
+for(const [file,label,description] of items){
+ const button=document.createElement('button');button.textContent=label;
+ button.onclick=()=>{
+ for(const b of document.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b===button));
+ get('old').src=get('before').href=get('version').value+'/'+file+'.jpg';
+ get('new').src=get('after').href='ultra/'+file+'.jpg';
+ get('before').textContent=get('version').selectedOptions[0].textContent;
+ get('note').textContent=description;
+ };document.querySelector('nav').append(button)
+}
+document.querySelector('input').oninput=e=>document.querySelector('figure').style.setProperty('--cut',e.target.value+'%');
+get('version').onchange=()=>document.querySelector('button[aria-pressed=true]').click();
+document.querySelector('button').click();
+</script>
+<details><summary>New view · Tidal shallows</summary><p>The updated terrain extends from the grass to shallow water. The previous build did not have a capture at this offset.</p><a href="ultra/shore.jpg"><img style="position:static;height:auto" src="ultra/shore.jpg" alt="Driving through shallow water at the meadow shoreline"></a></details>
+</html>

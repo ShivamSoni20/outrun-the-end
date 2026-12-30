@@ -1,0 +1,35 @@
+{
+  "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x000046A3) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "width": 1920,
+  "height": 1080,
+  "samples": [
+    {
+      "fps": 32.38625074508246,
+      "p95": 50,
+      "over20": 107,
+      "triangles": 462632,
+      "calls": 185,
+      "progress": 81.88984680175781,
+      "phase": "driving"
+    },
+    {
+      "fps": 38.87404808420716,
+      "p95": 33.60000000000218,
+      "over20": 93,
+      "triangles": 326403,
+      "calls": 162,
+      "progress": 262.7719421386719,
+      "phase": "driving"
+    },
+    {
+      "fps": 55.61757435611198,
+      "p95": 33.29999999999927,
+      "over20": 21,
+      "triangles": 293871,
+      "calls": 153,
+      "progress": 335.5636901855469,
+      "phase": "driving"
+    }
+  ],
+  "errors": []
+}

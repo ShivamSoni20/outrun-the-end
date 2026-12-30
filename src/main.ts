@@ -22,6 +22,8 @@ import {Input} from './vehicle/input';
 import {loadVehicle} from './vehicle/model';
 import {ContactShadow} from './vehicle/finish';
 import {Sound} from './audio/engine';
+import {Bloom} from './rendering/bloom';
+import {filmGrade} from './rendering/finishes';
 import {Atmosphere} from './rendering/atmosphere';
 import {reflectionEnvironment} from './rendering/materials';
 import {CameraRig} from './rendering/camera';
@@ -35,7 +37,7 @@ mount();
 async function boot(){
  await R.init();el('load-status').textContent='Building Port Azure…';
  const renderer=new T.WebGLRenderer({canvas:el('game') as HTMLCanvasElement,antialias:true,powerPreference:'high-performance'});
- renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1;
+ renderer.outputColorSpace=T.SRGBColorSpace;filmGrade(renderer);renderer.toneMappingExposure=1;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
  const world=new World(),traffic=new Traffic(world),expedition=new ExpeditionWorld(world,0);
  const atmosphere=new Atmosphere(world.scene,world.sun),city=new CityWorld(world,atmosphere.ocean.material),environment=reflectionEnvironment(renderer);
@@ -65,6 +67,7 @@ async function boot(){
  const headlights=new T.SpotLight(0xffe4aa,35,32,.42,.7,1.4);
  headlights.position.set(0,.9,-2.2);headlights.target.position.set(0,0,-18);car.add(headlights,headlights.target);
  const camera=new T.PerspectiveCamera(60,1,.12,1650),rig=new CameraRig(camera,world);
+ const bloom=new Bloom();
  const quality=new QualityManager(renderer,world.sun);
  let run=new Run('full'),savedRun:Run|null=null,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,shake=.5;
  let epoch=0,scale=1;let accumulator=0,simAccumulator=0,last=performance.now(),railAge=0,frame=0,fxTime=0;
@@ -161,17 +164,18 @@ async function boot(){
   if(active&&input.down('Space')&&Math.abs(chassis.speed)>8){
    skidTime-=dt;if(skidTime<=0){sound.effect('skid');skidTime=.35;}
   }
-  release.update(step);deployment.update(step*(run.window>0?.4:1));
+  release.update(step);deployment.update(step);
   if(world.rails.children.length){railAge=Math.min(1,railAge+step*1.2);world.rails.children.forEach(o=>o.scale.z=railAge);}
-  const s=-car.position.z;world.update(s,step,quality.low,reduced);expedition.update(run,step,reduced,quality.low);
+  const s=-car.position.z;world.vehiclePosition.copy(car.position);world.update(s,step,quality.low,reduced);expedition.update(run,step,reduced,quality.low);
   storm=atmosphere.update(run,car.position,reduced,()=>sound.effect('thunder'),quality.low);
   const indoors=s<20;
   world.scene.environment=indoors?studio.texture:(sunset??environment).texture;
   world.scene.environmentIntensity=indoors?1.12:1.12-storm*.48;
-  world.surfaces.wet(storm);city.update(s,fxTime,reduced,quality.low);
+  world.surfaces.wet(storm,reduced?0:fxTime);city.update(s,fxTime,reduced,quality.low);
   shadow.update(car.position,car.rotation.y,chassis.grip<.8?car.position.y-.02:roadY(s));
   const wet=Math.max(chassis.grip<.8?.55:0,storm,run.choices.first==='flooded'&&s>850&&s<1450?.7:0);
-  roadFX.update(run,car.position,chassis.yaw,step,wet,input.down('Space'),impact,reduced,chassis.grip<.8);impact=0;
+  const inSurf=chassis.wheels.some(w=>w.contact&&w.surface==='SHALLOW_WATER');
+  roadFX.update(run,car.position,chassis.yaw,step,inSurf?1:wet,input.down('Space'),impact,reduced,chassis.grip<.8&&!inSurf);impact=0;
   rig.update(dt,run,car,chassis,reduced,shake);
   if(run.passengers.aboard.length>lastPassengers){sound.effect('rescue');lastPassengers=run.passengers.aboard.length;}
   if(active&&run.seconds<=lastCountdown&&run.seconds>0){sound.effect('countdown');lastCountdown=Math.max(0,lastCountdown-10);}
@@ -191,10 +195,14 @@ async function boot(){
     debug.geometry=new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(lines.vertices,3));
    }
   }
-  updateUI(run,chassis.speed);
+  updateUI(run,chassis.speed,chassis.yaw);
   const arrival=!!run.record&&!reduced&&rig.arriving;
   el('skip').classList.toggle('hidden',!arrival);document.body.classList.toggle('arrival',arrival);
   renderer.render(world.scene,camera);
+  if(quality.preset==='ultra'){
+   renderer.info.autoReset=false;
+   try{bloom.draw(renderer)}finally{renderer.info.autoReset=true}
+  }
  }
  function animate(now:number){
   if(stopped)return;frame=requestAnimationFrame(animate);
@@ -252,7 +260,7 @@ async function boot(){
  function dispose(){
   stopped=true;cancelAnimationFrame(frame);closeGarage();input.dispose();sound.dispose();window.removeEventListener('resize',resize);
   window.removeEventListener('blur',pause);document.removeEventListener('visibilitychange',visibility);
-  release.clear();deployment.clear();atmosphere.dispose();world.dispose();environment.dispose();studio.dispose();sunset?.dispose();renderer.dispose();
+  release.clear();deployment.clear();atmosphere.dispose();world.dispose();environment.dispose();studio.dispose();sunset?.dispose();bloom.dispose();renderer.dispose();
  }
  const diagnostics=()=>({poseEpoch:chassis.epoch,phase:run.phase,seconds:run.seconds,hp:run.hp,route:run.route,mode:run.mode,seed:run.seed,
   choices:run.choices,zone:run.zone,gate:run.gate,passengers:run.passengers.aboard,
@@ -266,7 +274,25 @@ async function boot(){
   avgFrameMs:frameAverage,p95:[...frameTimes].filter(t=>t>0).sort((a,b)=>a-b)[Math.floor(Math.max(0,Math.min(frameIndex,120)-1)*.95)]??0,
   inputs:[...input.keys,...input.pointers.values()]});
  // Mutating fixtures remain absent from production builds.
+ // Compile route materials while the loading overlay is still visible.
+ // The garage alone does not draw water, debris or the storm shaders.
+ restart();
+ el('load-status').textContent='Preparing road and weather shaders…';
+ await renderer.compileAsync(world.scene,camera);
+ last=performance.now();
  Object.assign(window,{outrun:{snapshot:diagnostics,...(import.meta.env.MODE==='test'?{
+  profileScene:()=>{
+   const totals=new Map<string,number>();
+   const draw=renderer.renderBufferDirect;
+   renderer.renderBufferDirect=function(cam,scene,geo,mat,obj,group){
+    const count=(geo.index?.count??geo.attributes.position.count)/3*(obj instanceof T.InstancedMesh?obj.count:1);
+    const name=(obj.name||geo.type)+' '+mat.type;
+    totals.set(name,(totals.get(name)??0)+count);
+    return draw.call(this,cam,scene,geo,mat,obj,group);
+   };
+   try{renderer.render(world.scene,camera);}finally{renderer.renderBufferDirect=draw;}
+   return [...totals].sort((a,b)=>b[1]-a[1]).slice(0,18);
+  },
   inspectWheel:(speed:number,sign:number,side:boolean)=>{
    rig.garageView=2;
    const wheel=wheelRig[0];wheel.update(sign*.3,speed/3.6/wheel.radius,0);
@@ -282,7 +308,7 @@ async function boot(){
   move:(s:number,dx=0)=>{chassis.reset(s);const p=chassis.body.translation();chassis.body.setTranslation({x:p.x+dx,y:p.y,z:p.z},true);chassis.previous.copy(chassis.body.translation());chassis.current.copy(chassis.previous);run.context(s,p.x+dx,0);},
   set:(values:Partial<Run>)=>Object.assign(run,values),restart
  }:{} )}});
- restart();el('loading').classList.add('hidden');visual(1,0);frame=requestAnimationFrame(animate);
+ el('loading').classList.add('hidden');visual(1,0);frame=requestAnimationFrame(animate);
 }
 boot().catch(e=>{
  el('load-status').textContent=`Could not start: ${e instanceof Error?e.message:String(e)}. Use a WebGL 2 browser with hardware acceleration enabled.`;

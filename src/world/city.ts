@@ -1,9 +1,17 @@
-import {evergreen,distantEvergreen,landscapeMap} from './alpine';
-import {elevation,field} from './ground';
+import {relief} from '../rendering/finishes';
+import {evergreen,landscapeMap} from './alpine';
+import {elevation,field,meadows} from './ground';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {World} from './world';
 import {baseX,baseY,branchX,branchOffset,forks,FINISH} from './routes';
+import kit from './azure.json';
+function baked([positions,indices]:number[][]){
+ const geometry=new T.BufferGeometry();
+ geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+ geometry.setIndex(indices);geometry.computeVertexNormals();
+ return geometry;
+}
 import {facadeTexture} from '../rendering/materials';
 
 const rnd=(n:number)=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
@@ -47,11 +55,13 @@ type Batch={mat:T.Material;matrices:T.Matrix4[];colors?:T.Color[]};
 type Sector={group:T.Group;s:number};
 export class CityWorld {
  private sectors:Sector[]=[];
+ private detail:{mesh:T.InstancedMesh;batch:Batch;start:number;end:number}[]=[];
+ private lastWindow=-Infinity;
  private cube=new T.BoxGeometry(1,1,1);
  private pole=new T.CylinderGeometry(1,1,1,7);
  private palm=palmGeometry();
  private fir=evergreen();
- private distantFir=distantEvergreen();
+ private distantFir=this.fir.far;
  private cliffs=new T.MeshStandardMaterial({map:landscapeMap('rock'),vertexColors:true,roughness:1});
  private rock=new T.IcosahedronGeometry(1,1);
  private glazing=new T.MeshStandardMaterial({color:0xffffff,metalness:.66,roughness:.24});
@@ -61,6 +71,28 @@ export class CityWorld {
  private leafMat=new T.MeshStandardMaterial({color:0x486b4c,roughness:.9,side:T.DoubleSide});
  private bark=new T.MeshStandardMaterial({color:0x78644e,roughness:1});
  private terrain=new T.MeshStandardMaterial({vertexColors:true,map:terrainTexture(),roughness:1});
+ private arcade=baked(kit.arcade);
+ private glow=new T.ShaderMaterial({
+  transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+  vertexShader:`varying vec3 tint;varying float fade;
+   void main(){
+    vec4 p=modelViewMatrix*vec4(position,1.);
+    gl_Position=projectionMatrix*p;
+    gl_PointSize=clamp(1100./max(1.,-p.z),3.,130.);
+    tint=color;fade=1.-smoothstep(28.,105.,-p.z);
+   }`,
+  vertexColors:true,
+  fragmentShader:`varying vec3 tint;varying float fade;
+   void main(){
+    vec2 p=gl_PointCoord-.5;
+    float d=dot(p,p);
+    gl_FragColor=vec4(tint,fade*(.17*exp(-19.*d)+.32*exp(-145.*d)));
+   }`
+ });
+ private wagon=baked(kit.wagon);
+ private trim=baked(kit.trim);
+ private emergency=new T.MeshStandardMaterial({color:0xda301a,emissive:0xff2109,emissiveIntensity:2});
+ private bench=baked(kit.bench);
  private facade:T.MeshStandardMaterial[];
  private signPlane=new T.PlaneGeometry(1,1);
  private shopSigns:T.MeshStandardMaterial[]=[];
@@ -68,7 +100,16 @@ export class CityWorld {
  private wind={value:0};
  private windShader=false;
  constructor(private world:World,private water:T.Material){
-  this.facade=[0,1,2,3].map(k=>new T.MeshStandardMaterial({map:facadeTexture(k),roughness:k===0?.3:.72,metalness:k===0?.45:.08}));
+  Object.assign(this.concrete,relief('limestone'));
+  Object.assign(this.cliffs,relief('granite'));
+  Object.assign(this.bark,relief('bark'));
+  Object.assign(this.terrain,relief('soil'));
+  Object.assign(this.glazing,relief('glass'));
+  this.glazing.normalScale.set(.28,.28);
+  this.cliffs.normalScale.set(.12,.12);
+  this.concrete.normalScale.set(.25,.25);
+  Object.assign(this.steel,relief('brushed'));this.steel.normalScale.set(.22,.22);
+  this.facade=[0,1,2,3].map(k=>new T.MeshStandardMaterial({map:facadeTexture(k),...relief('facade',k),normalScale:new T.Vector2(.43,.43),roughness:k===0?.64:.88,metalness:k===0?.45:.08}));
   for(const name of ['AZURE MARKET','TIDELINE HOTEL','COVE CLINIC','HARBOR WORKS']){
    const c=document.createElement('canvas');c.width=512;c.height=96;const ctx=c.getContext('2d')!;
    ctx.fillStyle='#213a46';ctx.fillRect(0,0,512,96);ctx.fillStyle='#eac887';
@@ -76,6 +117,13 @@ export class CityWorld {
    const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;
    this.shopSigns.push(new T.MeshStandardMaterial({map,emissive:0x80643a,emissiveMap:map,emissiveIntensity:.35}));
   }
+  this.fir.mat.onBeforeCompile=shader=>{
+   shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_begin>',
+    '#include <normal_fragment_begin>\n normal=normalize(normal*.65+viewMatrix[1].xyz*.54);');
+   shader.uniforms.treeWind=this.wind;
+   shader.vertexShader='uniform float treeWind;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+    '#include <begin_vertex>\n transformed.x+=.016*position.y*position.y*sin(treeWind*1.4+instanceMatrix[3].x*.21+position.y*2.);');
+  };
   this.leafMat.onBeforeCompile=shader=>{
    shader.uniforms.coastWind=this.wind;
    shader.vertexShader='uniform float coastWind;\n'+shader.vertexShader.replace('#include <begin_vertex>',
@@ -84,10 +132,35 @@ export class CityWorld {
   for(let s=20;s<FINISH+18;s+=220)this.sector(s);
   this.mountainRange(-275,0x354e49,4);
   this.mountainRange(-620,0x62747c,1);this.mountainRange(500,0x57675e,2);
+  for(const [a,b] of meadows)this.shallows(a,b);
   this.waterRibbon(900,1410,()=>18,43,-.85);
+  this.waterRibbon(967,1333,s=>branchOffset(s,850,1450,38),9.95,.048);
   this.waterRibbon(930,1370,()=>65,46,-.85);
   this.waterRibbon(1665,2240,()=>145,180,-1.4);
   this.bridge();this.harbour();
+ }
+ private shallows(a:number,b:number){
+  if(!(this.water instanceof T.ShaderMaterial))return;
+  const mat=this.water.clone();mat.uniforms=this.water.uniforms;
+  mat.transparent=true;mat.depthWrite=false;
+  mat.vertexShader='attribute float bed;varying float bedDepth;\n'+mat.vertexShader
+   .replace('world=p.xyz;', 'bedDepth=p.y-bed;world=p.xyz;')
+   .replace('abs(p.y)*.4','0.048');
+  mat.fragmentShader='varying float bedDepth;\n'+mat.fragmentShader
+   .replace('float depth=smoothstep(6.,world.y>-2.?34.:115.,shore);','float depth=smoothstep(0.,1.8,bedDepth);')
+   .replace('shore-edge+sin(a+time)*.72+ripple','bedDepth*5.-.7+sin(a+time)*.42+ripple*.25')
+   .replace('vec4(col,1.)','vec4(col,clamp(.36+depth*.61+foam*.24,0.,1.))');
+  const v:number[]=[],bed:number[]=[],indices:number[]=[];
+  for(let s=a;s<=b;s+=2)for(let d=66;d<=86;d++){
+   const i=bed.length;
+   v.push(baseX(s)-d,baseY(s)-1.44,-s);
+   bed.push(elevation(s,d));
+   if(s<b&&d<86)indices.push(i,i+21,i+1,i+1,i+21,i+22);
+  }
+  const g=new T.BufferGeometry();g.setIndex(indices);
+  g.setAttribute('position',new T.Float32BufferAttribute(v,3));
+  g.setAttribute('bed',new T.Float32BufferAttribute(bed,1));
+  const mesh=new T.Mesh(g,mat);mesh.name='Tidal shallows';this.world.scene.add(mesh);
  }
  private waterRibbon(start:number,end:number,offset:(s:number)=>number,width:number,y:number){
   const v:number[]=[],idx:number[]=[],cols=12,rows=Math.ceil((end-start)/4);
@@ -96,7 +169,12 @@ export class CityWorld {
    if(i<rows&&j<cols){const k=i*(cols+1)+j,l=k+cols+1;idx.push(k,k+1,l,k+1,l+1,l);}
   }
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(idx);g.computeVertexNormals();
-  this.world.scene.add(new T.Mesh(g,this.water));
+  if(y>0 && this.water instanceof T.ShaderMaterial){
+   const film=this.water.clone();film.uniforms=this.water.uniforms;
+   film.transparent=true;film.depthWrite=false;
+   film.fragmentShader=film.fragmentShader.replace('vec4(col,1.)','vec4(col,.32+.28*fres)');
+   this.world.scene.add(new T.Mesh(g,film));
+  }else this.world.scene.add(new T.Mesh(g,this.water));
  }
  private sector(start:number){
   const group=new T.Group();this.world.scene.add(group);this.sectors.push({group,s:start+110});
@@ -187,8 +265,11 @@ export class CityWorld {
    const s=t+3,y=baseY(s),z=-s;
    const x=baseX(s)+branchOffset(s,850,1450,38)+branchOffset(s,1650,2250,42)+branchOffset(s,2390,2570,13);
    if(s>300&&s<480||s>2840&&s<3310)continue;
-   const angle=-Math.atan2(baseX(s+2)-baseX(s-2),4);
-   box(this.concrete,'concrete',x+11,y-1.94,z,7,4,6.25,angle);
+   const edge=(at:number)=>baseX(at)+branchOffset(at,850,1450,38)+branchOffset(at,1650,2250,42)+branchOffset(at,2390,2570,13);
+   const angle=-Math.atan2(edge(s+2)-edge(s-2),4);
+   box(this.concrete,'concrete',x+7.67,y+.11,z,.32,.21,6.06/Math.cos(angle),angle,0xcbd1cd);
+   for(const dz of [-2,0,2])box(this.steel,'steel',edge(s-dz)+10.5,y+.065,z+dz,5.4,.009,.022,angle);
+   box(this.concrete,'concrete',x+11,y-1.94,z,7,4,6.25/Math.cos(angle),angle);
    if((t-start)%24!==0||Math.abs(s-110)<15)continue;
    box(this.steel,'steel',x+8,y+2.9,z,.14,5.8,.14);
    box(this.light,'light',x+7.6,y+5.7,z,1.25,.12,.32);
@@ -202,14 +283,25 @@ export class CityWorld {
     box(this.concrete,'concrete',x+13,y+j,z,2,.18,16,angle);
     box(this.steel,'steel',x+12.15,y+j+.7,z,.1,.15,16,angle);
    }
+   const accent=[0xb45232,0x155460,0x314458,0x823e2e][k];
+   const front=x+12.94;
+   add('shop-frame',this.arcade,this.concrete,front,y+.09,z,1,1,1,angle,accent);
+   add('street-seat',this.bench,this.steel,x+8.9,y+.08,z+3,1,1,1,angle,0xbd9065);
+   box(this.glazing,'glazing',front,y+1.42,z,.14,2.68,11.8,angle,0x254455);
+   add('shop'+k,this.signPlane,this.shopSigns[k],x+10.78,y+3.23,z,5,.87,1,angle-Math.PI/2);
+   for(const dz of [-4.3,-2.9,2.9,4.3]){
+    box(this.light,'light',front-.17+Math.sin(angle)*dz,y+1.93,z+Math.cos(angle)*dz,.04,.065,1.1,angle);
+   }
    box(this.steel,'steel',x+12.4,y+3,z,3,.25,14,angle);
    box(this.light,'light',x+11,y+2.85,z,.14,.09,12,angle);
    for(const dz of [-5,0,5])box(this.concrete,'concrete',x+11.5,y+1.5,z+dz,.4,3,.4);
    if(rnd(t+7)<.4){
-    box(this.concrete,'concrete',x+9.5,y+.6,z,1.9,.75,4.4,angle,0x668594);
-    box(this.steel,'steel',x+9.5,y+1.18,z,1.7,.65,2.6,angle);
-    for(const dz of [-1.4,1.4])box(this.steel,'steel',x+9.5,y+.35,z+dz,2,.7,.65,angle);
-    box(this.light,'light',x+9.5,y+1.55,z,1,.14,.28,angle);
+    add('wagon',this.wagon,this.glazing,x+9.5,y+.06,z,1,1,1,angle,0xc4d6de);
+    add('trim',this.trim,this.steel,x+9.5,y+.06,z,1,1,1,angle,0x575c68);
+    for(const side of [-1,1]){
+     box(this.emergency,'response',x+9.5+side*.68+Math.sin(angle)*2.25,y+.86,z+Math.cos(angle)*2.25,.34,.13,.06,angle);
+    }
+    box(this.emergency,'response',x+9.5,y+1.67,z,.94,.15,.27,angle);
    }
   }
   const industrial=start>=2220&&start<2860,coast=start>=1450&&start<2220;
@@ -312,9 +404,33 @@ export class CityWorld {
   for(const [key,batch] of batches){
    const mesh=new T.InstancedMesh(geometries.get(key)!,batch.mat,batch.matrices.length);
    batch.matrices.forEach((m,i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,batch.colors![i]);});
-   mesh.name=key;mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
+   mesh.name=key;
+   if(['shop-frame','street-seat','wagon','trim','response'].includes(key)){
+    mesh.computeBoundingSphere();
+    this.detail.push({mesh,batch,start,end});
+   }
+   if(key.startsWith('facade'))mesh.renderOrder=-2;
+   mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
+  }
+  // One additive point batch per sector for lamp halos.
+  const lights:number[]=[],hues:number[]=[];
+  for(const key of ['light','response']){
+   for(const m of batches.get(key)?.matrices??[]){
+    const e=m.elements;
+    if(e[13]<1.5||e[13]>7||Math.abs(e[0])<.5)continue;
+    lights.push(e[12]-.15,e[13]+.06,e[14]+.25);
+    hues.push(1,key==='response'?.08:.64,key==='response'?.025:.26);
+   }
+  }
+  if(lights.length){
+   const g=new T.BufferGeometry();
+   g.setAttribute('position',new T.Float32BufferAttribute(lights,3));
+   g.setAttribute('color',new T.Float32BufferAttribute(hues,3));
+   const halos=new T.Points(g,this.glow);halos.name='halos';group.add(halos);
   }
   this.land(start,end,group);
+  group.updateMatrixWorld(true);
+  group.traverse(o=>{o.matrixAutoUpdate=false;o.matrixWorldAutoUpdate=false;});
  }
  private land(start:number,end:number,group:T.Group){
   // A sloping shore and inland shelf stay below all driving surfaces.
@@ -352,7 +468,16 @@ export class CityWorld {
   }
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));
   g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
-  const m=new T.Mesh(g,this.cliffs);this.world.scene.add(m);
+  // Share the full ridge normals and UVs across independently culled spans.
+  for(let row=0;row<rows;row+=60){
+   const section=new T.BufferGeometry();
+   for(const [key,attr] of Object.entries(g.attributes))section.setAttribute(key,attr);
+   section.setIndex(idx.slice(row*cols*6,(row+60)*cols*6));
+   const bounds=new T.Box3(),p=new T.Vector3();
+   for(let j=row*(cols+1);j<(row+61)*(cols+1);j++)bounds.expandByPoint(p.fromArray(v,j*3));
+   section.boundingSphere=bounds.getBoundingSphere(new T.Sphere());
+   const m=new T.Mesh(section,this.cliffs);m.name='Ridge';m.renderOrder=960;this.world.scene.add(m);
+  }
  }
  private bridge(){
   const group=new T.Group();group.name='Suspension bridge';
@@ -360,7 +485,10 @@ export class CityWorld {
   const box=(x:number,y:number,z:number,a:number,b:number,c:number)=>{
    const o=new T.Object3D();o.position.set(x,y,z);o.scale.set(a,b,c);o.updateMatrix();matrices.push(o.matrix.clone());
   };
+  const truss=baked(kit.truss);
   for(const s of [2900,3090]){
+   const frame=new T.Mesh(truss,this.steel);
+   frame.position.set(baseX(s),baseY(s),-s);frame.castShadow=true;group.add(frame);
    const x=baseX(s),y=baseY(s);
    for(const side of [-1,1]){
     box(x+side*7,y+5,-s,1.05,23,1.3);
@@ -437,15 +565,41 @@ export class CityWorld {
   group.name='Evacuation ferry';this.world.scene.add(group);
  }
  update(s:number,time:number,reduced:boolean,low=false){
+  // Retain the chase camera and shadow frustum behind the driver.
+  const windowStart=Math.floor(s/12)*12;
+  if(windowStart!==this.lastWindow){
+   this.lastWindow=windowStart;
+   for(const {mesh,batch,start,end} of this.detail){
+    if(start>windowStart+345||end<windowStart-120)continue;
+    let count=0;
+    for(let i=0;i<batch.matrices.length;i++){
+     const m=batch.matrices[i];
+     if(-m.elements[14]<windowStart-67)continue;
+     mesh.setMatrixAt(count,m);mesh.setColorAt(count,batch.colors![i]);count++;
+    }
+    mesh.count=count;mesh.instanceMatrix.needsUpdate=true;
+    if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
+   }
+  }
   for(const c of this.sectors){
    c.group.visible=c.s>s-150&&c.s<s+(low?320:540);
    if(!c.group.visible)continue;
+   const nearby=Math.abs(c.s-s)<215;
+   const shadowRange=Math.abs(c.s-s)<165;
+   const closeRange=Math.abs(c.s-s)<265;
+   const mask=Number(nearby)+Number(shadowRange)*2+Number(closeRange)*4+Number(low)*8;
+   if(c.group.userData.mask===mask)continue;
+   c.group.userData.mask=mask;
    const close=!low&&Math.abs(c.s-s)<165;
    for(const mesh of c.group.children){
+    if(mesh instanceof T.InstancedMesh)mesh.castShadow=shadowRange&&mesh.name!=='light'&&mesh.name!=='distant-fir';
+    if(mesh.name==='glazing'||mesh.name.startsWith('shop')&&mesh.name!=='shop-frame')mesh.visible=closeRange;
+    if(['street-seat','shop-frame','wagon','trim','response','halos'].includes(mesh.name))mesh.visible=nearby;
     if(mesh.name==='fir')mesh.visible=close;
     if(mesh.name==='distant-fir')mesh.visible=!close;
    }
   }
+  this.emergency.emissiveIntensity=reduced?1.6:1.3+3.4*Math.pow(.5+.5*Math.sin(time*6.5),4);
   this.wind.value=reduced?0:time;
   for(let i=0;i<this.cranes.length;i++)this.cranes[i].rotation.y=reduced?0:Math.sin(time*.12+i)*.09;
  }

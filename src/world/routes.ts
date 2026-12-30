@@ -12,7 +12,10 @@ export const districts=[
 ] as const;
 export const baseX=(s:number)=>22*(1-Math.cos(Math.max(0,s-50)/180))-branchOffset(s,3090,3300,22);
 export const serviceOffset=(s:number)=>branchOffset(s,3090,3300,22);
-export const baseY=(s:number)=>s<250?0:s<350?(s-250)*0.025:s<450?2.5:s<660?Math.max(0,2.5-(s-450)*0.018):0;
+export function baseY(s:number){
+ const t=Math.max(0,Math.min(1,s<350?(s-250)/100:1-(s-450)/139));
+ return 2.5*t*t*(3-2*t);
+}
 export function branchOffset(s:number,start:number,end:number,height:number){
  if(s<=start||s>=end)return 0;
  return height*Math.sin(Math.PI*(s-start)/(end-start))**2;

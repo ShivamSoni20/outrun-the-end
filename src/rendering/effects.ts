@@ -67,8 +67,10 @@ export class WorldEffects {
   if(!reduced&&dt>0&&(wet>.35||impact>0)&&Math.abs(run.speed)>3){
    for(let j=0;j<3;j++){
     const k=this.cursor++%72,p=k*3;this.sprayLife[k]=.25+this.rand()*.3;
-    this.sprayPos.set([pos.x+(this.rand()-.5)*1.8,pos.y+.18,pos.z+.8],p);
-    this.sprayVel.set([(this.rand()-.5)*4,1+this.rand()*2,3+this.rand()*4],p);
+    const side=k%2?1:-1;
+    const lateral=side*(.82+.18*this.rand());
+    this.sprayPos.set([pos.x+lateral*Math.cos(yaw)+1.3*Math.sin(yaw),pos.y+.08,pos.z+1.3*Math.cos(yaw)-lateral*Math.sin(yaw)],p);
+    this.sprayVel.set([side*(1+this.rand()*3),.7+this.rand()*2.8,3+this.rand()*6],p);
    }
   }
   let m=0;

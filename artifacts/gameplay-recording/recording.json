@@ -1,0 +1,106 @@
+{
+  "name": "recording",
+  "first": "flooded",
+  "second": "coast",
+  "seed": 0,
+  "requestedPeople": [
+    "Maya",
+    "Sofia",
+    "Elias"
+  ],
+  "spend": "all",
+  "wallSeconds": 142.999,
+  "events": [
+    "choices {\"first\":null,\"second\":null}",
+    "zone opening at 311",
+    "aboard Maya",
+    "choices {\"first\":\"flooded\",\"second\":null}",
+    "aboard Maya,Sofia",
+    "choices {\"first\":\"flooded\",\"second\":\"coast\"}",
+    "aboard Maya,Sofia,Elias",
+    "zone turbo at 2861"
+  ],
+  "errors": [],
+  "state": {
+    "phase": "results",
+    "seconds": 38.83333333329793,
+    "hp": 100,
+    "route": "rails",
+    "mode": "full",
+    "seed": 0,
+    "choices": {
+      "first": "flooded",
+      "second": "coast"
+    },
+    "zone": null,
+    "gate": "open",
+    "passengers": [
+      "Maya",
+      "Sofia",
+      "Elias"
+    ],
+    "boarding": {
+      "holding": null,
+      "elapsed": 0,
+      "lateral": -0.3769454781545811,
+      "s": 3400.354248046875,
+      "speed": 26.57469612970572
+    },
+    "parts": {
+      "doors": false,
+      "struts": true,
+      "battery": true,
+      "turbo": false
+    },
+    "record": {
+      "score": 32038,
+      "people": 3,
+      "intact": 2,
+      "seconds": 38.83333333329793,
+      "seed": 0,
+      "route": "flooded / coast"
+    },
+    "resources": {
+      "used": [
+        0,
+        1
+      ],
+      "wetGrip": 0.8800000000000001
+    },
+    "turboTime": 0,
+    "distance": 0,
+    "doors": false,
+    "struts": true,
+    "progress": 3400.354248046875,
+    "position": {
+      "x": 0.23532713949680328,
+      "y": 0.021975159645080566,
+      "z": -3400.354248046875
+    },
+    "speed": 26.57469612970572,
+    "steering": 3.790059587771615e-13,
+    "yaw": 0.032253605490703524,
+    "grounded": 4,
+    "bodies": 294,
+    "colliders": 320,
+    "objects": 104,
+    "model": "VX8 • supplied GLB",
+    "dimensions": [
+      1.899999976158142,
+      1.4500000476837158,
+      4.5
+    ],
+    "drawCalls": 90,
+    "triangles": 102143,
+    "geometries": 192,
+    "textures": 39,
+    "storm": 0.9927826282852114,
+    "quality": "low",
+    "camera": "chase",
+    "avgFrameMs": 16.657747064701102,
+    "p95": 16.899999618530273,
+    "inputs": [
+      "KeyW"
+    ]
+  }
+}

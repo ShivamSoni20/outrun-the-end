@@ -12,7 +12,7 @@ beforeAll(async()=>{await R.init()});
 const idle={down:()=>false} as unknown as Input;
 function setup(){
  const physics=new R.World({x:0,y:-9.81,z:0});
- const world={physics,scene:new Scene(),plantings:[],ground:new Set<number>()} as unknown as World;
+ const world={physics,surfaces:{asphalt:{normalMap:null}},scene:new Scene(),plantings:[],ground:new Set<number>()} as unknown as World;
  const car=new CarPhysics(world),run=new Run('full');
  run.start();run.throttle();
  return {physics,world,car,run};
@@ -51,5 +51,22 @@ it('supports ground beyond 55 m and returns from below the world',()=>{
   car.body.setTranslation({x,y:-9,z:-90},true);car.step(1/60,idle,run);
   expect(car.epoch).toBe(epoch+1);expect(run.seconds).toBe(177);
   expect(car.current.z).toBeGreaterThan(-90);
+ }finally{physics.free()}
+});
+it('keeps all four extended meadow sections drivable at the tide line',()=>{
+ const {physics,world,car,run}=setup();
+ try{
+  buildGround(world);
+  for(const s of [263,473,1458,2590]){
+   const x=baseX(s)-75;
+   car.reset(s);
+   car.body.setTranslation({x,y:elevation(s,75)+.02,z:-s},true);
+   run.context(s,x,0);
+   const epoch=car.epoch;
+   for(let i=0;i<60;i++)car.step(1/60,idle,run);
+   expect(car.epoch).toBe(epoch);
+   expect(car.grounded).toBeGreaterThan(2);
+   expect(car.wheels.some(w=>w.contact&&w.surface==='SHALLOW_WATER')).toBe(true);
+  }
  }finally{physics.free()}
 });

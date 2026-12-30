@@ -1,3 +1,4 @@
+import {relief} from '../rendering/finishes';
 import {opening} from './ground';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -29,10 +30,10 @@ export class ExpeditionWorld {
  private fragmentPose=new T.Object3D();
  private glassMat=new T.MeshStandardMaterial({color:0x8eb5c7,metalness:.45,roughness:.18});
  private roadMat:T.MeshStandardMaterial;
- private curbMat=new T.MeshStandardMaterial({color:0x697c84,roughness:0.8});
+ private curbMat=new T.MeshStandardMaterial({color:0x697c84,roughness:0.8,...relief('concrete')});
  private lineMat=new T.MeshStandardMaterial({color:0xe9cf8d,roughness:0.65});
  private dark=new T.MeshStandardMaterial({color:0x253b46,roughness:0.75});
- private tunnelLiner=new T.MeshStandardMaterial({color:0x526069,roughness:.84});
+ private tunnelLiner=new T.MeshStandardMaterial({color:0x526069,roughness:.84,...relief('liner')});
  private tunnelLight=new T.MeshStandardMaterial({color:0xffe4ad,emissive:0xffc675,emissiveIntensity:1.8});
  private amber=new T.MeshStandardMaterial({color:0xf3ba48,emissive:0xa35312,emissiveIntensity:0.4});
  private cube=new T.BoxGeometry(1,1,1);
@@ -142,8 +143,19 @@ export class ExpeditionWorld {
    world.physics.createCollider(R.ColliderDesc.cuboid(container?1.24:.84,container?1.3:.65,container?2.5:1).setTranslation(0,container?1.3:.65,0),body);
    this.solids.push(body);
    const piece=world.physics.createRigidBody(R.RigidBodyDesc.dynamic().setEnabled(false).setCcdEnabled(true));
-   world.physics.createCollider(R.ColliderDesc.cuboid(.32,.22,.28).setMass(75),piece);
-   const mesh=new T.Mesh(this.cube,this.curbMat);mesh.scale.set(.64,.44,.56);mesh.visible=false;world.scene.add(mesh);
+   // The render surface and collision hull use the same fractured vertices.
+   const fragment=new T.DodecahedronGeometry(1);
+   const points=fragment.getAttribute('position');
+   for(let j=0;j<points.count;j++){
+    const x=points.getX(j),y=points.getY(j),z=points.getZ(j);
+    const r=.97+.14*Math.sin(x*7+y*13+z*3+i);
+    points.setXYZ(j,.34*x*r,.23*y*r,.30*z*r);
+   }
+   fragment.computeVertexNormals();
+   const hull=R.ColliderDesc.convexHull(new Float32Array(points.array))??R.ColliderDesc.cuboid(.32,.22,.28);
+   world.physics.createCollider(hull.setMass(75).setFriction(.82).setRestitution(.16),piece);
+   const mesh=new T.Mesh(fragment,world.surfaces.concrete);mesh.castShadow=mesh.receiveShadow=true;
+   mesh.visible=false;world.scene.add(mesh);
    this.rubble.push({body:piece,mesh,active:false});
    this.hazards.push(g);
   }
@@ -231,10 +243,20 @@ export class ExpeditionWorld {
    for(const side of [-1,1]){this.prop(g,this.dark,x+side*7,y+2.5,-s,0.7,5,1);this.prop(g,this.amber,x+side*6.6,y+3.5,-s+0.5,0.25,1.8,0.2);}
    if(s>=1800&&s<=2082){
     const next=baseX(s+18),yaw=Math.atan2(x-next,18),cx=(x+next)/2,cz=-s-9;
+    for(const side of [-1,1]){
+     for(let i=0;i<5;i++){
+      const a=(i+.5)*Math.PI/10;
+      const rib=this.prop(g,this.tunnelLiner,cx+side*(4.85+2.78*Math.cos(a)),y+4.05+2.78*Math.sin(a),cz,.18,.94,18.9);
+      rib.rotation.order='YXZ';rib.rotation.y=yaw;rib.rotation.z=side*a;
+     }
+     for(const h of [2.1,2.32,2.54]){
+      const conduit=this.prop(g,this.dark,cx+side*7.52,y+h,cz,.16,.11,18.7);conduit.rotation.y=yaw;
+     }
+    }
     const roof=this.prop(g,this.tunnelLiner,cx,y+7.2,cz,16,.55,18.8);roof.rotation.y=yaw;
     for(const side of [-1,1]){
      const wall=this.prop(g,this.tunnelLiner,cx+side*8,y+3.5,cz,.65,7.1,18.8);wall.rotation.y=yaw;
-     const strip=this.prop(g,this.tunnelLight,cx+side*5.9,y+6.8,cz,.28,.15,10);strip.rotation.y=yaw;
+     const strip=this.prop(g,this.tunnelLight,cx+side*4.55,y+6.63,cz,.28,.15,10);strip.rotation.y=yaw;
      const panel=this.prop(g,this.amber,cx+side*7.6,y+1.05,cz,.13,.2,14);panel.rotation.y=yaw;
     }
    }

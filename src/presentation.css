@@ -39,8 +39,6 @@ body[data-phase=garage]::after{
 .parts span::before{display:inline-block;content:'◇';font-size:16px;margin-right:5px;color:var(--gold);vertical-align:middle}
 .parts #struts::before{content:'↟'}.parts #battery::before{content:'ϟ'}.parts #turbo::before{content:'»'}
 .parts .spent::before{color:#fb9871}
-#choice{bottom:14vh;background:#12252eee;border-top:2px solid var(--gold);box-shadow:0 12px 35px #10202a55}
-#choice button{background:#223a45;border:1px solid var(--line)}#choice button:hover{border-color:var(--gold)}
 .modal{left:6.5vw;top:50%;transform:translateY(-50%);width:min(440px,42vw);background:#10232de8;border:1px solid var(--line);border-top:2px solid var(--gold);padding:26px}
 .modal h2{font-size:clamp(25px,3vw,46px);margin:13px 0;line-height:1}
 .modal p{margin:9px 0;font-size:13px}.modal .primary{min-width:150px}
@@ -70,7 +68,6 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
  .telemetry>strong{font-size:36px}.health,.boost{font-size:8px}
  .parts{bottom:69px;left:20px;gap:7px;font-size:7px}
  .parts span::before{font-size:11px;margin-right:2px}
- #choice{bottom:75px;padding:8px}
  .modal{left:5vw;width:43vw;padding:12px}
  .modal h2{font-size:23px;margin:7px 0}.modal p{font-size:10px;margin:5px 0}
  .modal button{min-height:30px;padding:5px 8px;margin:4px 3px 0 0;font-size:8px}

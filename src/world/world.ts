@@ -10,8 +10,9 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {buildGround,opening} from './ground';
 export class World {
  ground=new Set<number>();
- plantings:{plants:T.InstancedMesh,station:number,total:number}[]=[];
+ plantings:{plants:T.InstancedMesh,station:number,x:number,total:number}[]=[];
  windTime=0;
+ readonly vehiclePosition=new T.Vector3();
  scene=new T.Scene();physics:R.World;surfaces=new SurfaceLibrary();
  rails=new T.Group();railBodies:R.RigidBody[]=[];debris=new T.Group();beacon=new T.Group();
  sun:T.DirectionalLight;
@@ -165,17 +166,18 @@ export class World {
  }
  update(s:number,dt:number,low=false,reduced=false){
   if(!reduced)this.windTime+=dt*1.5;
-  for(const {plants,station,total} of this.plantings){
-   const distance=Math.abs(station-s);
-   plants.visible=distance<(low?85:135);
-   plants.count=Math.floor(total*(low?.55:1)*(1-T.MathUtils.smoothstep(distance,40,low?85:135)));
+  for(const {plants,station,x,total} of this.plantings){
+   const distance=Math.hypot(station-s,x-this.vehiclePosition.x);
+   plants.visible=station>s-33&&distance<(low?67:90);
+   plants.count=Math.floor(total*(low?.4:1)*(1-T.MathUtils.smoothstep(distance,23,low?67:90)));
   }
   this.updateDebris(s);
-  this.sun.position.set(roadX(s)-60,90,-s-60);this.sun.target.position.set(roadX(s),0,-s);
+  const focusX=this.vehiclePosition.x,focusY=this.vehiclePosition.y;
+  this.sun.position.set(focusX-60,focusY+90,-s-60);this.sun.target.position.set(focusX,focusY,-s);
  }
  dispose(){
   const gs=new Set<T.BufferGeometry>(),ms=new Set<T.Material>(),ts=new Set<T.Texture>();
-  this.scene.traverse(o=>{if(o instanceof T.Mesh||o instanceof T.LineSegments){gs.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])ms.add(m);}});
+  this.scene.traverse(o=>{if(o instanceof T.Mesh||o instanceof T.LineSegments||o instanceof T.Points){gs.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])ms.add(m);}});
   for(const m of ms){for(const v of Object.values(m))if(v instanceof T.Texture)ts.add(v);m.dispose();}
   gs.forEach(g=>g.dispose());ts.forEach(t=>t.dispose());this.sun.shadow.map?.dispose();this.physics.free();
  }

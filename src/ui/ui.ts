@@ -1,6 +1,7 @@
 import {Run} from '../core/rules';
 import {stops,supplyPosition,readRecords,condition,rating} from '../gameplay/systems';
-import {districts,routeName} from '../world/routes';
+import {baseX,branchOffset,districts,navigationX,routeName} from '../world/routes';
+import '../navigation.css';
 
 let best=0;
 export function mount(){document.querySelector('#app')!.innerHTML=`
@@ -18,10 +19,7 @@ export function mount(){document.querySelector('#app')!.innerHTML=`
  <div class="seats" id="seats">○ ○ ○</div>
  <div class="route-cue"><span id="district">01 / EVACUATION ROUTE</span><strong id="cue"></strong><small id="caption" role="status"></small></div>
  <div class="telemetry"><strong id="speed">0</strong><span>KM/H</span><div class="health"><span>CONDITION</span><b id="hp">100%</b><meter id="hp-meter" min="0" max="100" value="100"></meter></div><div class="boost" id="boost-display"><span id="boost-label">BOOST</span><meter id="boost" min="0" max="1" value="1"></meter></div></div>
- <div class="parts"><span id="doors"></span><span id="struts"></span><span id="battery"></span><span id="turbo"></span></div></section>
- <section id="choice" class="hidden"><div class="eyebrow" id="choice-title"></div><div class="options">
- <button data-key="KeyQ"><kbd>Q</kbd><strong id="choice-q"></strong><small id="choice-q-cost"></small></button>
- <button data-key="KeyE"><kbd>E</kbd><strong id="choice-e"></strong><small id="choice-e-cost"></small></button></div><p id="choice-note"></p></section>
+ <div class="parts"><span id="doors"></span><span id="struts"></span><span id="battery"></span><span id="turbo"></span></div><canvas id="navigation" width="152" height="152" role="img" aria-label="Road navigation"></canvas></section>
  <section id="rescue-prompt" class="context hidden"><strong id="rescue-text"></strong><button data-key="KeyF">HOLD F · BOARD</button><meter id="boarding" min="0" max="1.2" value="0"></meter></section>
  <section id="pause-panel" class="modal hidden"><div class="eyebrow">FERRY CLOCK STOPPED</div><h2>Escape paused.</h2><button id="resume" class="primary">RESUME DRIVE ↗</button><button class="retry">Restart opening</button></section>
  <button id="skip" class="hidden">SKIP ARRIVAL ↗</button>
@@ -32,12 +30,76 @@ export function mount(){document.querySelector('#app')!.innerHTML=`
 export const el=(id:string)=>document.getElementById(id)!;
 const toggle=(id:string,show:boolean)=>el(id).classList.toggle('hidden',!show);
 const text=(id:string,value:string)=>{if(el(id).textContent!==value)el(id).textContent=value;};
-export function updateUI(run:Run,speed:number){
+function drawNavigation(run:Run,yaw:number){
+ const canvas=document.querySelector<HTMLCanvasElement>('#navigation');
+ const ctx=canvas?.getContext('2d');
+ if(!canvas||!ctx)return;
+ const size=canvas.width,cx=size/2,cy=size/2,playerY=101;
+ const radius=size/2-3,scaleY=.86;
+ const vehicleX=baseX(run.s)+run.lateral;
+ const route=(at:number)=>{
+  let x=navigationX(at,run.choices,run.gate);
+  if(run.route==='bypass')x+=branchOffset(at,320,450,22);
+  return x;
+ };
+ // Keep the nearest carriageway inside the circle even on the tidal flats.
+ const scaleX=Math.min(1.48,(radius-25)/Math.max(1,Math.abs(route(run.s)-vehicleX)));
+ const point=(at:number)=>({
+  x:cx+(route(at)-vehicleX)*scaleX,
+  y:playerY-(at-run.s)*scaleY
+ });
+ ctx.clearRect(0,0,size,size);
+ ctx.save();
+ ctx.beginPath();ctx.arc(cx,cy,radius,0,Math.PI*2);ctx.clip();
+ ctx.fillStyle='#0b1821ee';ctx.fillRect(0,0,size,size);
+ ctx.strokeStyle='#263c47';ctx.lineWidth=1;
+ for(let r=24;r<radius;r+=24){ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.stroke();}
+ const drawRoad=(stroke:string,width:number,dash:number[]=[])=>{
+  ctx.beginPath();ctx.setLineDash(dash);
+  for(let at=run.s-34;at<=run.s+105;at+=2){
+   const p=point(at);if(at===run.s-34)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);
+  }
+  ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();ctx.setLineDash([]);
+ };
+ for(const [start,end,height] of [[320,450,22],[850,1450,38],[1650,2250,42],[2390,2570,13],[3090,3300,22]]){
+  if(start>run.s+105||end<run.s-34)continue;
+  for(const offset of [0,height]){
+   ctx.beginPath();
+   for(let at=Math.max(start,run.s-34);at<=Math.min(end,run.s+105);at+=2){
+    const x=baseX(at)+branchOffset(at,start,end,offset);
+    ctx.lineTo(cx+(x-vehicleX)*scaleX,playerY-(at-run.s)*scaleY);
+   }
+   ctx.strokeStyle='#64737a';ctx.lineWidth=8;ctx.stroke();
+  }
+ }
+ drawRoad('#64737a',13);
+ drawRoad('#1c2a32',10);
+ drawRoad('#f1c35d',2.4);
+ drawRoad('#d7d9d0aa',1,[3,6]);
+ // A short amber tick marks the next split or road decision.
+ const upcoming=[310,850,1450,1650,2250,2390,2570,2860,3000,3090,3300]
+  .find(at=>at>run.s+3);
+ if(upcoming!==undefined){
+  const p=point(upcoming);
+  if(p.y>4&&p.y<size-4){
+   ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fillStyle='#f5ce72';ctx.fill();
+  }
+ }
+ ctx.restore();
+ ctx.beginPath();ctx.arc(cx,cy,radius,0,Math.PI*2);
+ ctx.strokeStyle='#dcb65d';ctx.lineWidth=2;ctx.stroke();
+ ctx.save();ctx.translate(cx,playerY);ctx.rotate(-yaw);
+ ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(7,8);ctx.lineTo(0,5);ctx.lineTo(-7,8);ctx.closePath();
+ ctx.fillStyle='#f4f4ec';ctx.fill();ctx.strokeStyle='#101b21';ctx.lineWidth=1.4;ctx.stroke();
+ ctx.restore();
+ canvas.setAttribute('aria-label',`Road navigation, ${Math.max(0,Math.round(run.distance))} metres to ferry`);
+}
+
+export function updateUI(run:Run,speed:number,yaw:number){
  const full=run.mode==='full';
  text('seed','Pattern '+(run.seed+1));
  toggle('garage',run.phase==='garage');toggle('hud',run.phase==='armed'||run.phase==='driving');
  toggle('pause-panel',run.phase==='paused');toggle('results',run.phase==='results');
- toggle('choice',!!run.zone&&run.phase==='driving');
  toggle('new-route',full);toggle('rescue-prompt',false);
  document.body.dataset.phase=run.phase;
  const t=Math.ceil(run.seconds);text('time',`${Math.floor(t/60).toString().padStart(2,'0')}:${(t%60).toString().padStart(2,'0')}`);
@@ -77,12 +139,7 @@ export function updateUI(run:Run,speed:number){
  if(run.messageTime>0&&run.message.startsWith('Back on'))caption=run.message;
  if(run.s>2990&&run.s<3090&&run.passengers.aboard.includes('Noah'))cue='Bridge ↑ / Service ramp →';
  text('cue',cue);text('caption',caption);
- const choices={
-  opening:['OVERPASS OUT · MAKE THE CALL','DEPLOY DOOR RAILS','Lose both doors · +25% impact damage','SPEND JUMP STRUTS','Assisted jump · −15% steering','No choice? Follow the intact bypass.'],
-  gate:['DOCK GATE · MAKE THE CALL','SPEND BATTERY','Open gate · lose headlights and arrows','USE BYPASS','Keep battery · take the side road','Elias can open the gate for free.'],
-  turbo:['FINAL BRIDGE · MAKE THE CALL','FIRE TURBO','3 s extreme boost · lose normal boost','NORMAL APPROACH','Keep turbo cartridge','The winding bridge remains open.']
- };
- if(run.zone){const a=choices[run.zone];['choice-title','choice-q','choice-q-cost','choice-e','choice-e-cost','choice-note'].forEach((id,i)=>text(id,a[i]));}
+ if(run.phase==='armed'||run.phase==='driving')drawNavigation(run,yaw);
  if(run.phase==='results'){
   text('result-title',run.result);
   text('result-detail',`${document.body.dataset.vehicle} · ${condition(run.hp)} / ${Math.ceil(run.hp)}% HP / ${Math.floor(run.seconds)} s remaining / ${run.inventory.spent.length?run.inventory.spent.join(', ')+' spent':'All parts intact'}`);

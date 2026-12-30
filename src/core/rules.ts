@@ -1,4 +1,4 @@
-import {Choices,FINISH,baseX,pathX,checkpoints,remainingDistance,safePosition} from '../world/routes';
+import {Choices,FINISH,baseX,baseY,pathX,checkpoints,remainingDistance,safePosition} from '../world/routes';
 import {DisasterDirector,Inventory,Passengers,Resources,Part,Zone,Passenger,RecordEntry,ending,makeRecord,stops,supplies,supplyPosition} from '../gameplay/systems';
 export type Phase = 'garage'|'armed'|'driving'|'paused'|'results';
 export type Route = 'undecided'|'rails'|'jump'|'bypass';
@@ -81,7 +81,7 @@ export class Run {
   if(this.phase!=='driving')return 0;
   this.progress=Math.max(this.progress,progress);this.tick++;
   if(progress>=310&&!this.decision){this.decision=true;this.window=1.5;this.zone='opening';}
-  const scale=this.window>1e-8?0.4:1;this.window=Math.max(0,this.window-realDt);if(this.window<1e-8)this.window=0;
+  const scale=1;this.window=Math.max(0,this.window-realDt);if(this.window<1e-8)this.window=0;
   if(this.decision&&!this.decided&&(this.window===0||progress>=350)){this.route='bypass';this.decided=true;this.zone=null;}
   if(this.window===0&&this.zone==='gate'){this.gate='bypass';this.zone=null;}
   if(this.window===0&&this.zone==='turbo')this.zone=null;
@@ -101,7 +101,7 @@ export class Run {
  get safe(){return safePosition(this.s);}
 }
 export const roadX=(s:number)=> 22*(1-Math.cos(Math.max(0,s-50)/180));
-export const roadY=(s:number)=>s<250?0:s<350?(s-250)*0.025:s<450?2.5:Math.max(0,2.5-(s-450)*0.018);
+export const roadY=baseY;
 export const bypassOffset=(s:number)=>s<320||s>450?0:22*Math.sin(Math.PI*(s-320)/130)**2;
 export const routeX=(s:number,bypass=false)=>roadX(s)+(bypass?bypassOffset(s):0);
 export const heading=(s:number,bypass=false)=>-Math.atan2(routeX(s+0.2,bypass)-routeX(s-0.2,bypass),0.4);

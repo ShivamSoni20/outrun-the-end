@@ -3,12 +3,19 @@ const snap=(page:Page)=>page.evaluate(()=> (window as any).outrun.snapshot());
 test.beforeEach(async({page})=>{await page.goto('/');await expect(page.locator('#loading')).toBeHidden({timeout:45000});});
 test('contextual gate and turbo choices spend once and survive recovery',async({page})=>{
  await page.evaluate(()=> (window as any).outrun.fullFixture(2361));
- await expect(page.locator('#choice-title')).toHaveText(/DOCK GATE/);
+ await expect.poll(async()=> (await snap(page)).zone,{timeout:10000}).toBe('gate');await expect(page.locator('#choice')).toHaveCount(0);
  await page.keyboard.press('q');await expect.poll(async()=> (await snap(page)).parts.battery).toBe(false);
  await page.evaluate(()=> (window as any).outrun.move(2861));
- await expect(page.locator('#choice-title')).toHaveText(/FINAL BRIDGE/);
+ await expect.poll(async()=> (await snap(page)).zone,{timeout:10000}).toBe('turbo');await expect(page.locator('#choice')).toHaveCount(0);
  await page.keyboard.press('q');await expect.poll(async()=> (await snap(page)).parts.turbo).toBe(false);
- await page.keyboard.down('r');await expect.poll(async()=> (await snap(page)).position.z).toBeGreaterThan(-2850);await page.keyboard.up('r');
+ // Turbo keeps accelerating during the one-second recovery hold.
+ const epoch=(await snap(page)).poseEpoch;
+ await page.keyboard.down('r');
+ await expect.poll(async()=> (await snap(page)).poseEpoch).toBeGreaterThan(epoch);
+ await page.keyboard.up('r');
+ const recovered=await snap(page);
+ expect(recovered.turboTime).toBe(0);
+ expect(recovered.progress+recovered.position.z).toBeGreaterThan(10);
  expect((await snap(page)).parts.battery).toBe(false);expect((await snap(page)).parts.turbo).toBe(false);
 });
 test('boarding, capacity and both supply lanes work through input',async({page})=>{

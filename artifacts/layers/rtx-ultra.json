@@ -1,0 +1,36 @@
+{
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2050 (0x000025AD) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "width": 1920,
+  "height": 1080,
+  "samples": [
+    {
+      "fps": 59.4,
+      "p95": 16.899999999997817,
+      "over20": 1,
+      "triangles": 378654,
+      "calls": 221,
+      "progress": 90.08192443847656,
+      "phase": "driving"
+    },
+    {
+      "fps": 60.00318953831431,
+      "p95": 16.80000000000291,
+      "over20": 0,
+      "triangles": 350222,
+      "calls": 200,
+      "progress": 263.0173645019531,
+      "phase": "driving"
+    },
+    {
+      "fps": 60.00318953831431,
+      "p95": 16.899999999997817,
+      "over20": 0,
+      "triangles": 288678,
+      "calls": 181,
+      "progress": 322.15203857421875,
+      "phase": "driving"
+    }
+  ],
+  "errors": [],
+  "preset": "ultra"
+}
